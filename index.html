@@ -683,7 +683,8 @@ summary{cursor:pointer;margin:8px 0;color:#9aa7b5}.small,#status{font-size:12px;
 </style></head><body>
 <div id="panel">
 <button id="toggle">Show / hide controls</button>
-<div class="row"><input type="text" id="q" placeholder="Place in Victoria, or lat, lng"><button id="go">Go</button><button id="locate" title="My location">&#9678;</button></div>
+<div class="row"><input type="text" id="q" placeholder="Place in Victoria, or lat, lng"><button id="go">Go</button></div>
+<div class="row"><button id="locate" class="go" style="background:#2563eb;border-color:#2563eb">My location</button><button id="here" class="go" style="background:#2563eb;border-color:#2563eb">Stand here</button></div>
 <div class="row"><select id="aircraft" aria-label="Aircraft"></select></div>
 <div id="spec" class="small"></div>
 <div id="fpv"><div class="row"><select id="control" aria-label="Control link"></select></div>
@@ -936,8 +937,20 @@ map.on('click', e => {
 $('undo').onclick = () => { path.pop(); clearResults(); draw(); };
 $('clear').onclick = () => { path = []; pilot = null; clearResults(); draw(); };
 $('setAlt').onclick = () => { path.forEach(p => p.alt = num('alt', 30)); clearResults(); draw(); };
-$('locate').onclick = () => map.locate({ setView: true, maxZoom: 16 });
-map.on('locationerror', () => status('Location is blocked here. Pan the map or search a place instead.'));
+let me = null, meDot = null, meAcc = null, wantStand = false;
+const locate = () => { status('Finding your location...'); map.locate({ setView: true, maxZoom: 17, enableHighAccuracy: true, timeout: 20000 }); };
+$('locate').onclick = () => { wantStand = false; locate(); };
+$('here').onclick = () => { wantStand = true; if (me) map.fire('locationfound', { latlng: me, accuracy: 0, cached: true }); else locate(); };
+map.on('locationfound', e => {
+  me = e.latlng;
+  if (meDot) { map.removeLayer(meDot); map.removeLayer(meAcc); }
+  meAcc = L.circle(me, { radius: e.accuracy || 1, color: '#2563eb', weight: 1, fillOpacity: .1, interactive: false }).addTo(map);
+  meDot = L.circleMarker(me, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1, interactive: false }).addTo(map);
+  if (e.cached) map.setView(me, Math.max(map.getZoom(), 16));
+  if (wantStand) { pilot = me; clearResults(); draw(); wantStand = false; status('Set as where you stand (accuracy about ' + Math.round(e.accuracy || 0) + ' m).'); }
+  else status('You are here (accuracy about ' + Math.round(e.accuracy || 0) + ' m).');
+});
+map.on('locationerror', e => status('Could not get your location: ' + (e.code === 1 ? 'permission denied. In Chrome tap the padlock next to the address, then Permissions, then allow Location.' : e.message)));
 $('go').onclick = async () => {
   const q = $('q').value.trim(); if (!q) return;
   const ll = q.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
