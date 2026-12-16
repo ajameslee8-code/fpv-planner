@@ -664,8 +664,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
-:root{--bg:#0f1316;--sheet:#14181c;--card:#1a1f24;--line:#2a3038;--tx:#e8ecef;--mu:#8d98a3;--or:#ff6a1f;--in:#0f1316}
-body.light{--sheet:#ffffff;--card:#f1f3f5;--line:#d6dce1;--tx:#14181c;--mu:#5b6670;--in:#ffffff}
+:root{--bg:#0f1316;--sheet:#14181c;--card:#1a1f24;--line:#2a3038;--tx:#e8ecef;--mu:#8d98a3;--or:#ff6a1f;--pri:#d9480f;--ac:#5cb8ff;--in:#0f1316}
+body.light{--ac:#0b6fc2;--sheet:#ffffff;--card:#f1f3f5;--line:#d6dce1;--tx:#14181c;--mu:#5b6670;--in:#ffffff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 #map{position:absolute;inset:0}#map.pick{cursor:crosshair}
@@ -673,12 +673,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.
 button,input,select{font:inherit;color:var(--tx);min-width:0}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px}
 input[type=number],input[type=text],input[type=date],input[type=time],select{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-input[type=range]{width:100%;accent-color:var(--or)}
+input[type=range]{width:100%;accent-color:var(--ac)}
 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #bar{position:absolute;z-index:1100;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px}
 .tb{flex:1;max-width:70px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(18,22,26,.93);border-color:#2f3740;color:#fff}
-.tb svg{width:24px;height:24px}.tb.or{color:var(--or)}.tb.on{border-color:var(--or);color:var(--or)}
-#drawBar{position:absolute;z-index:1150;top:70px;left:10px;right:10px;display:none;gap:8px;align-items:center;background:var(--or);color:#fff;padding:8px 10px;border-radius:16px;font-weight:700}#drawBar.show{display:flex}#drawBar span{flex:1}#drawBar button{background:#fff;color:#111;border:0;padding:9px 12px;font-weight:700}
+.tb svg{width:24px;height:24px}.tb.or{color:var(--ac)}.tb.on{border-color:var(--ac);color:var(--ac)}
+#drawBar{position:absolute;z-index:1150;top:70px;left:10px;right:10px;display:none;gap:8px;align-items:center;background:var(--pri);color:#fff;padding:8px 10px;border-radius:16px;font-weight:700}#drawBar.show{display:flex}#drawBar span{flex:1}#drawBar button{background:#fff;color:#111;border:0;padding:9px 12px;font-weight:700}
 #searchRow{position:absolute;z-index:1100;top:70px;left:10px;right:10px;display:none;gap:8px;background:var(--sheet);padding:8px;border-radius:16px;border:1px solid var(--line)}
 #searchRow.show{display:flex}#searchRow input{flex:1}
 #sheet,.panel{position:absolute;z-index:1200;left:8px;right:8px;bottom:8px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.45)}
@@ -692,43 +692,46 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 #layersPanel.show{display:block}
 .cap{font-size:12px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase;margin:12px 0 6px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:transparent;font-weight:700;padding:11px 6px}
-.seg button.on{background:var(--in);color:var(--or)}
+.seg button.on{background:var(--in);color:var(--ac)}
 .tabs{margin:2px 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
-.mainrow{display:flex;gap:12px;align-items:center}.mainrow .ico{width:48px;height:48px;border-radius:14px;background:var(--in);display:flex;align-items:center;justify-content:center;color:var(--or);flex:none}
+.mainrow{display:flex;gap:12px;align-items:center}.mainrow .ico{width:48px;height:48px;border-radius:14px;background:var(--in);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
 .mainrow h3{margin:0;font-size:22px}.muted{color:var(--mu)}.small{font-size:12px}
 .btns{display:flex;gap:10px;margin-top:12px}.btns button{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700}
-button.pri{background:var(--or);border-color:var(--or);color:#fff}button.pri:disabled,button.sec:disabled{opacity:.5}
-button.on{border-color:var(--or);color:var(--or)}button.pri.on{background:#c24a0e;color:#fff;border-color:#fff}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.pri:disabled,button.sec:disabled{opacity:.5}
+button.on{border-color:var(--ac);color:var(--ac)}button.pri.on{background:#8f2f06;color:#fff;border-color:#fff}
 #sheet[data-tab=best] .covOnly,#sheet[data-tab=cov] .bestOnly{display:none!important}
 #status{margin-top:10px;color:var(--mu);font-size:13px}
+#steps{display:flex;gap:6px;margin:0 0 12px}#steps a{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--in);color:var(--mu);font-size:13px;font-weight:600;border:1px solid transparent}#steps a b{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--tx);align-items:center;justify-content:center;font-size:12px;margin-right:5px}#steps a.cur{color:var(--tx);border-color:var(--ac)}#steps a.cur b{background:var(--ac);color:#06121c}#steps a.done b{background:#2fbf71;color:#06121c}
+#next{width:100%;margin-top:12px;font-weight:700;font-size:17px;padding:14px}#next.hint{background:var(--in);border:1px dashed var(--ac);color:var(--ac)}
+.verdict{display:flex;gap:12px;align-items:center;border-radius:16px;padding:14px;margin:4px 0 10px;border:2px solid}.verdict .vi{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#06121c;flex:none}.verdict b{font-size:18px;display:block}.verdict.g{border-color:#2fbf71;background:rgba(47,191,113,.12)}.verdict.g .vi{background:#2fbf71}.verdict.y{border-color:#f5a524;background:rgba(245,165,36,.12)}.verdict.y .vi{background:#f5a524}.verdict.r{border-color:#e5484d;background:rgba(229,72,77,.12)}.verdict.r .vi{background:#e5484d}
 #wait{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:3000;background:#0b1220;color:#fff;border:1px solid #38bdf8;border-radius:24px;padding:10px 18px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.5);align-items:center;gap:10px;max-width:90vw}
 #wait.on{display:flex}
 #wait i{width:18px;height:18px;border:3px solid #38bdf8;border-top-color:transparent;border-radius:50%;animation:spn .8s linear infinite;flex:none}
 @keyframes spn{to{transform:rotate(360deg)}}
 button.working{opacity:.6}
 #results .sum{font-size:17px;display:flex;gap:12px;margin:10px 0 6px;flex-wrap:wrap}.warn{color:#f5a524;margin-top:6px}
-.spotc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer;background:var(--card)}.spotc span{flex:1}.spotc.on{border-color:var(--or)}
-a,.lnk{color:var(--or);text-decoration:none;cursor:pointer}
+.spotc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer;background:var(--card)}.spotc span{flex:1}.spotc.on{border-color:var(--ac)}
+a,.lnk{color:var(--ac);text-decoration:none;cursor:pointer}
 #sigchart{width:100%;height:170px;display:none;background:var(--card);border-radius:12px;margin-top:8px}
 #profile{width:100%;height:120px;display:none;background:var(--card);border-radius:12px;margin-top:8px}
 .info{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.info span{color:var(--mu);margin-right:6px}.info .lnk{margin-left:auto}
 section{border-top:1px solid var(--line);padding:14px 0 6px;margin-top:8px}
 h4{margin:0 0 10px;font-size:17px;letter-spacing:.1em;display:flex;align-items:center;gap:12px;text-transform:uppercase}
 h4 em{font-style:normal;margin-left:auto;color:var(--mu);font-size:14px;letter-spacing:0;text-transform:none}
-.num{display:inline-flex;width:34px;height:34px;border:1px solid #7a3a18;border-radius:9px;align-items:center;justify-content:center;color:var(--or);font-size:18px}
+.num{display:inline-flex;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;align-items:center;justify-content:center;color:var(--ac);font-size:18px}
 .row{display:flex;gap:10px;align-items:center;margin:8px 0}.grow{flex:1}
 .altrow{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 4px;font-size:17px}.altrow small{color:var(--mu);font-size:14px}
-.altrow b,.altrow span{color:var(--or);font-family:ui-monospace,monospace;font-size:20px}.altrow input{width:84px;text-align:right;color:var(--or);font-size:18px;padding:6px 8px}
+.altrow b,.altrow span{color:var(--ac);font-family:ui-monospace,monospace;font-size:20px}.altrow input{width:84px;text-align:right;color:var(--ac);font-size:18px;padding:6px 8px}
 .r2{display:flex;gap:10px;align-items:center;margin:10px 0}.r2>span:first-child{width:62px;font-size:17px}.r2 select{flex:1}
 .km{display:flex;align-items:center;gap:6px;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:0 10px;width:112px;flex:none}.km input{width:100%;border:0;background:transparent;padding:10px 0;text-align:right;font-size:17px}.km small{color:var(--mu)}
-select.need{border-color:var(--or)!important;box-shadow:0 0 0 3px rgba(255,106,31,.35)}
-.ask{color:var(--or);font-size:13px;margin:-4px 0 8px}
+select.need{border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(92,184,255,.4)}
+.ask{color:var(--ac);font-size:13px;margin:-4px 0 8px}
 details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-size:16px;list-style:none}summary:before{content:"+  ";color:var(--mu)}details[open]>summary:before{content:"\2212  "}
 .tog{display:flex;align-items:center;gap:12px;margin:14px 0;cursor:pointer;font-size:16px}.tog input[type=checkbox]{display:none}
 .tog i{width:50px;height:30px;border-radius:15px;background:#2a2f35;border:1px solid #444c55;position:relative;flex:none;transition:.15s}
 .tog i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#7b8590;transition:.15s}
-.tog input:checked+i{background:#5a2c12;border-color:var(--or)}.tog input:checked+i:after{left:23px;background:var(--or)}
+.tog input:checked+i{background:#123a5c;border-color:var(--ac)}.tog input:checked+i:after{left:23px;background:var(--pri)}
 .tog input[type=number]{width:64px;padding:6px 8px;text-align:right}
 .legend .grad{height:10px;border-radius:5px;background:linear-gradient(90deg,#5a1a1a,#d9a032 55%,#2fbf71)}
 .legend .ticks{display:flex;justify-content:space-between;color:var(--mu);font-family:ui-monospace,monospace;margin:4px 0 10px}
@@ -737,7 +740,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 .foot{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-weight:700}.foot span{color:var(--mu);font-weight:400}
 .credit{color:var(--mu);font-size:11px;margin-top:8px}
 .pt,.me,.spot,.tst{display:flex;align-items:center;justify-content:center;border-radius:12px;font:700 12px system-ui;border:2px solid #fff}
-.pt{background:#111418;color:#fff}.me{background:var(--or);color:#fff}.spot{background:#178a50;color:#fff;border-radius:50%}.tst{background:#f5a524;color:#111}
+.pt{background:#111418;color:#fff}.me{background:var(--pri);color:#fff}.spot{background:#178a50;color:#fff;border-radius:50%}.tst{background:#f5a524;color:#111}
 #pts{max-height:30vh;overflow:auto}#pts input{width:84px;flex:none}.pn{width:22px}
 .sunc{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.sunc h3{margin:2px 0 6px;font-size:24px}
 .tl{display:flex;height:22px;border-radius:11px;overflow:hidden;background:#5b8dd6;margin:4px 0}.tl i{display:block;height:100%}
@@ -775,12 +778,14 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div id="sheet" data-tab="best">
 <div id="handle"><i></i></div>
 <div id="sbody">
-<div class="seg tabs"><button id="tabBest" class="on">Best spot</button><button id="tabCov">Coverage from a point</button></div>
+<div class="seg tabs"><button id="tabBest" class="on">Find a spot</button><button id="tabCov">Check a spot</button></div>
 <div class="card">
+<div id="steps"><a id="st1" class="cur"><b>1</b>Draw</a><a id="st2"><b>2</b>Gear <span id="gearTxt"></span></a><a id="st3"><b>3</b>Results</a></div>
 <div class="mainrow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-8 8-8s4 6 8 0"/></svg></div><div><h3 id="sumTitle">Draw your flight line</h3><div id="sumText" class="muted">Tap Drop points on the map (section 1 below)</div></div></div>
-<div class="btns"><button id="settingsBtn" class="sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button><button id="find" class="pri bestOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Find best spot</button><button id="check" class="pri covOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Check my spot</button></div>
+<div class="btns"><button id="settingsBtn" class="sec" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button><button id="find" class="pri bestOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Find best spot</button><button id="check" class="pri covOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Check my spot</button></div>
+<button id="next" class="pri">Drop your first point</button>
 <div id="wait"><i></i><span id="waitTxt">Calculating... please wait</span></div>
-<div id="status">Tap Drop points on the map in section 1, then tap the map to place each point.</div>
+<div id="status"></div>
 </div>
 <div id="results"></div><canvas id="sigchart"></canvas><canvas id="profile"></canvas>
 <div class="card info" id="infoCard"><div><span>Terrain</span><b id="iTerrain">5 m / 30 m</b></div><div><span>Trees</span><b id="iTrees">mapped woods</b></div><div><span>Offline</span><b>none</b></div><a class="lnk" id="iData">Data</a></div>
@@ -790,7 +795,6 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="row"><input type="text" id="q2" class="grow" placeholder="Search a place, e.g. Arthurs Seat"><button id="go2" class="pri">Go</button></div>
 </section>
 <section><h4><b class="num">1</b>Flight line<em id="lineInfo"></em></h4>
-<div class="card" style="margin-top:0"><b>How to draw your flight line</b><ol style="margin:6px 0 0;padding-left:20px" class="muted"><li>Move the map to where you want to fly.</li><li>Tap <b>Drop points on the map</b>. Drag the panel's grey handle down if it covers the map.</li><li>Tap the map once for each corner of your route, in order.</li><li>Tap <b>Finish line</b> at the top.</li></ol></div>
 <div class="row"><button id="mPath" class="pri grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Drop points on the map</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
 <div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
 <div class="row"><a id="example">Try the Arthurs Seat example</a></div>
@@ -1133,34 +1137,63 @@ function setMode(m) {
   $('mPath').classList.toggle('on', mode === 'path'); $('mPilot').classList.toggle('on', mode === 'pilot'); $('mTest').classList.toggle('on', mode === 'test');
   $('map').classList.toggle('pick', mode !== 'none');
   drawBar();
-  if (mode === 'path') { status('Tap the map to drop points. Press Finish line when done.'); }
+  if (mode === 'path') status(''); else if (mode === 'none') status('');
   if (mode === 'pilot') status('Tap the map where you will stand.');
   if (mode === 'test') status('Tap the map to drop test spots. Tap a spot to check it, or press Compare my test spots.');
 }
 $('mPath').onclick = () => setMode('path'); $('mPilot').onclick = () => setMode('pilot'); $('mTest').onclick = () => setMode('test');
 
 let lastPaint = null;
-function clearResults() { lastPaint = null; gStrips.clearLayers(); $('sigchart').style.display = 'none'; gRes.clearLayers(); gSpots.clearLayers(); gHeat.clearLayers(); spots = []; resNote = ''; $('results').innerHTML = ''; $('profile').style.display = 'none'; }
+function clearResults() { lastPaint = null; if (typeof updateGuide === 'function') setTimeout(updateGuide); gStrips.clearLayers(); $('sigchart').style.display = 'none'; gRes.clearLayers(); gSpots.clearLayers(); gHeat.clearLayers(); spots = []; resNote = ''; $('results').innerHTML = ''; $('profile').style.display = 'none'; }
 
 function drawBar() {
   $('drawBar').classList.toggle('show', mode === 'path'); $('drawTxt').textContent = path.length ? `${path.length} point${path.length > 1 ? 's' : ''} \u00b7 tap the map to add more` : 'Tap the map to drop your first point';
+  if (mode !== 'path') ghost.setLatLngs([]); updateGuide();
   $('mPath').lastChild.textContent = mode === 'path' ? 'Finish line' : path.length ? 'Add more points' : 'Drop points on the map';
 }
 $('dbDone').onclick = () => { if (mode === 'path') setMode('path'); };
 $('dbUndo').onclick = () => { path.pop(); clearResults(); renderPts(); draw(); };
 function pathLen() { let t = 0; for (let i = 1; i < path.length; i++) t += M.dist(path[i - 1], path[i]); return t; }
 function altWarn() { const hi = Math.max(num('alt', 0), ...path.map(p => p.alt)); const w = $('altWarn'); w.style.display = hi > 120 ? '' : 'none'; if (hi > 120) w.textContent = `Warning: ${Math.round(hi)} m is above the standard 120 m (400 ft) limit. Check CASA rules and approvals before flying this high.`; }
+/* ---------- guided flow: one big button that always says what to do next ---------- */
+const ghost = L.polyline([], { color: '#fff', weight: 3, dashArray: '2 9', opacity: .9, interactive: false, lineCap: 'round' }).addTo(map);
+map.on('mousemove', e => { if (mode === 'path' && path.length) ghost.setLatLngs([[path[path.length - 1].lat, path[path.length - 1].lng], e.latlng]); });
+let nextAct = null;
+function updateGuide() {
+  const best = $('sheet').dataset.tab === 'best', n = path.length;
+  let txt = '', hint = false; nextAct = null;
+  if (mode === 'path') { if (n >= 2) { txt = 'Finish line'; nextAct = () => setMode('path'); } else { txt = n ? 'Now tap the map for point 2' : 'Tap the map to place point 1'; hint = true; } }
+  else if (mode === 'pilot') { txt = 'Tap the map where you will stand'; hint = true; }
+  else if (mode !== 'test') {
+    if (n < 2) { txt = n ? 'Add a second point' : 'Start: drop your first point'; nextAct = () => setMode('path'); }
+    else if (!best && !pilot) { txt = 'Next: tap where you will stand'; nextAct = () => setMode('pilot'); }
+  }
+  const nx = $('next'); nx.style.display = txt ? '' : 'none'; nx.textContent = txt; nx.classList.toggle('hint', hint);
+  $('find').style.display = $('check').style.display = txt ? 'none' : '';
+  const ready = !txt, has = !!lastPaint;
+  const done1 = n >= 2 && mode !== 'path';
+  $('st1').className = done1 ? 'done' : 'cur'; $('st2').className = has ? 'done' : done1 && ready ? 'cur' : ''; $('st3').className = has ? 'cur' : '';
+  const a = $('aircraft').selectedOptions[0]; $('gearTxt').textContent = a ? a.text.replace(/\s*\(.*$/, '').slice(0, 14) : '';
+}
+$('next').onclick = () => { if (nextAct) nextAct(); };
+$('st1').onclick = () => $('sbody').scrollTo({ top: 0, behavior: 'smooth' });
+$('st2').onclick = () => $('settingsBtn').click();
+$('st3').onclick = () => $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+$('aircraft').addEventListener('change', updateGuide);
+
 function refreshSummary() {
   altWarn();
   const n = path.length, alt = n ? Math.round(path.reduce((s, p) => s + p.alt, 0) / n) : num('alt', 15);
   $('sumTitle').textContent = n > 1 ? 'Flight line ready' : n === 1 ? 'Add more points' : 'Draw your flight line';
-  $('sumText').textContent = resNote || (n ? `${n} point${n > 1 ? 's' : ''} · ${fmtDist(pathLen())} · drone at ${alt} m` : 'Tap Drop points on the map (section 1 below)');
+  $('sumText').textContent = resNote || (n ? `${n} point${n > 1 ? 's' : ''} · ${fmtDist(pathLen())} · drone at ${alt} m` : 'Tap the big button below, then tap the map');
   $('lineInfo').textContent = n ? `${fmtDist(pathLen())}` : '';
+  updateGuide();
   $('lgG').textContent = num('safety', 6) + ' dB'; $('lgY').textContent = '0 to ' + num('safety', 6) + ' dB';
   drawBar();
 }
 
 function draw() {
+  updateGuide();
   gPath.clearLayers(); gPilot.clearLayers();
   if (path.length > 1) L.polyline(path, { color: '#fff', weight: 3, dashArray: '6 6', interactive: false }).addTo(gPath);
   path.forEach((p, i) => {
@@ -1639,8 +1672,15 @@ function paint(w) {
   const two = res[0].per.length > 1;
   const pcl = (k, g) => Math.round(res.filter(r => r.per[k].grade === g).length / res.length * 100);
   const perLink = two ? res[0].per.map((p, k) => `<div>${LNAME[p.name]}: <b style="color:${COL[2]}">${pcl(k, 2)}% good</b> <b style="color:${COL[1]}">${pcl(k, 1)}% weak</b> <b style="color:${COL[0]}">${pcl(k, 0)}% lost</b></div>`).join('') + '<div class="small muted">On the map: the V strip is video and the C strip is control. Tap the line or the chart to read one point.</div>' : '<div class="small muted">Tap the line or the chart to read one point.</div>';
-  return `<div class="sum"><b style="color:${COL[2]}">${pc(2)}% good</b> <b style="color:${COL[1]}">${pc(1)}% weak</b> <b style="color:${COL[0]}">${pc(0)}% lost</b></div>` + perLink
-    + `<div>Worst point: ${Math.round(res[wi].d)} m away, ${res[wi].margin.toFixed(0)} dB margin (${res[wi].link})` + (res[wi].depth > 0 ? `, ${Math.round(res[wi].depth)} m of trees` : '') + (res[wi].v > 0 ? ', terrain or building in the way' : '') + '.</div>'
+  const lost = pc(0), good = pc(2), wp = res[wi];
+  const v = lost === 0 && good >= 90 ? ['g', '\u2713', 'Good signal along the whole line', `Even the weakest point has ${wp.margin.toFixed(0)} dB to spare.`]
+    : lost === 0 ? ['y', '!', 'Mostly good, weak in places', `${pc(1)}% of the line is weak. A higher altitude or a different spot may help.`]
+    : lost <= 10 ? ['y', '!', 'Short dropouts on the line', `Signal is lost on ${lost}% of it, worst about ${Math.round(wp.d)} m from you. Try another spot or fly a little higher.`]
+    : ['r', '\u2715', `Signal is lost on ${lost}% of the line`, `Worst about ${Math.round(wp.d)} m from you (${wp.link}). Try Find best spot, or fly higher.`];
+  return `<div class="verdict ${v[0]}"><div class="vi">${v[1]}</div><div><b>${v[2]}</b><span class="muted">${v[3]}</span></div></div>`
+    + `<div class="sum"><b style="color:${COL[2]}">${pc(2)}% good</b> <b style="color:${COL[1]}">${pc(1)}% weak</b> <b style="color:${COL[0]}">${pc(0)}% lost</b></div>`
+    + `<details><summary>Show details</summary>` + perLink
+    + `<div>Worst point: ${Math.round(res[wi].d)} m away, ${res[wi].margin.toFixed(0)} dB margin (${res[wi].link})` + (res[wi].depth > 0 ? `, ${Math.round(res[wi].depth)} m of trees` : '') + (res[wi].v > 0 ? ', terrain or building in the way' : '') + '.</div></details>'
     + (turns ? `<div class="warn">${Math.round(turns / res.length * 100)}% of the line is striped: turn back there (under 3 dB or line of sight lost).</div>` : '')
     + (tooHigh ? '<div class="warn">Part of this line is more than 120 m above the ground.</div>' : '');
 }
