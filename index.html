@@ -783,7 +783,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="row"><input type="text" id="q2" class="grow" placeholder="Search a place, e.g. Arthurs Seat"><button id="go2" class="pri">Go</button></div>
 </section>
 <section><h4><b class="num">1</b>Flight line<em id="lineInfo"></em></h4>
-<div class="card" style="margin-top:0"><b>How to draw your flight line</b><ol style="margin:6px 0 0;padding-left:20px" class="muted"><li>Move the map to where you want to fly.</li><li>Tap <b>Drop points on the map</b>. The panel drops down out of the way.</li><li>Tap the map once for each corner of your route, in order.</li><li>Tap <b>Finish line</b> at the top.</li></ol></div>
+<div class="card" style="margin-top:0"><b>How to draw your flight line</b><ol style="margin:6px 0 0;padding-left:20px" class="muted"><li>Move the map to where you want to fly.</li><li>Tap <b>Drop points on the map</b>. Drag the panel's grey handle down if it covers the map.</li><li>Tap the map once for each corner of your route, in order.</li><li>Tap <b>Finish line</b> at the top.</li></ol></div>
 <div class="row"><button id="mPath" class="pri grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Drop points on the map</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
 <div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
 <div class="row"><a id="example">Try the Arthurs Seat example</a></div>
@@ -1122,7 +1122,7 @@ function setMode(m) {
   $('mPath').classList.toggle('on', mode === 'path'); $('mPilot').classList.toggle('on', mode === 'pilot'); $('mTest').classList.toggle('on', mode === 'test');
   $('map').classList.toggle('pick', mode !== 'none');
   drawBar();
-  if (mode === 'path') { if (innerWidth < 900) $('sheet').classList.add('min'); $('sheet').style.height = ''; status('Tap the map to drop points. Press Finish line when done.'); } else if (innerWidth < 900) { $('sheet').classList.remove('min'); }
+  if (mode === 'path') { status('Tap the map to drop points. Press Finish line when done.'); }
   if (mode === 'pilot') status('Tap the map where you will stand.');
   if (mode === 'test') status('Tap the map to drop test spots. Tap a spot to check it, or press Compare my test spots.');
 }
