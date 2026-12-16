@@ -796,8 +796,9 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="row"><button id="mPath" class="pri grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Drop points on the map</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
 <div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
 <div class="row"><a id="example">Try the Arthurs Seat example</a></div>
-<div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="500"> m</span></div>
-<input type="range" id="altR" min="1" max="500" value="15">
+<div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="120"> m</span></div>
+<input type="range" id="altR" min="1" max="120" value="15">
+<label class="tog"><input type="checkbox" id="altHi"><i></i><span>Allow above 120 m <small class="muted">(only with CASA approval)</small></span></label>
 <div id="altWarn" class="warn" style="display:none"></div>
 <label class="muted small">Heights are measured from<select id="ref" style="width:100%;margin-top:4px"><option value="agl">The ground below the drone (follows terrain)</option><option value="home">Your take-off point (YOU marker)</option><option value="amsl">Sea level (fixed height, for dives and climbs)</option></select></label>
 <div class="muted small" style="margin:6px 0">Heights change smoothly between points. For a dive or a climb, tap a numbered point on the map, or use the list below, and set a different height there.</div>
@@ -1204,8 +1205,8 @@ function draw() {
     const m = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: 'pt', html: i + 1, iconSize: [24, 24] }) }).addTo(gPath);
     m.bindTooltip(p.alt + ' m');
     m.on('click', e => { L.DomEvent.stop(e); if (mode === 'path') return; const box = document.createElement('div'); box.style.color = '#111'; const rv = $('ref').value;
-      box.innerHTML = `<b>Point ${i + 1} height</b><br><input type="number" min="0" max="500" value="${p.alt}" style="width:80px;padding:6px"> m <button style="padding:6px 10px">Set</button><div style="font-size:12px;color:#555;margin-top:4px">${rv === 'agl' ? 'above the ground here' : rv === 'home' ? 'above take-off' : 'above sea level'}</div>`;
-      box.querySelector('button').onclick = () => { const v = parseFloat(box.querySelector('input').value); if (isFinite(v)) { p.alt = Math.max(0, Math.min(500, v)); map.closePopup(); clearResults(); renderPts(); draw(); } };
+      box.innerHTML = `<b>Point ${i + 1} height</b><br><input type="number" min="0" max="${altMax()}" value="${p.alt}" style="width:80px;padding:6px"> m <button style="padding:6px 10px">Set</button><div style="font-size:12px;color:#555;margin-top:4px">${rv === 'agl' ? 'above the ground here' : rv === 'home' ? 'above take-off' : 'above sea level'}</div>`;
+      box.querySelector('button').onclick = () => { const v = parseFloat(box.querySelector('input').value); if (isFinite(v)) { p.alt = Math.max(0, Math.min(altMax(), v)); map.closePopup(); clearResults(); renderPts(); draw(); } };
       L.popup({ closeButton: false }).setLatLng([p.lat, p.lng]).setContent(box).openOn(map); });
     m.on('dragend', () => { Object.assign(path[i], { lat: m.getLatLng().lat, lng: m.getLatLng().lng }); clearResults(); draw(); });
   });
@@ -1229,10 +1230,10 @@ function renderPts() {
   if (!path.length) { el.innerHTML = ''; return; }
   const rv = $('ref').value, ref = rv === 'agl' ? 'above the ground below the drone' : rv === 'home' ? 'above take-off' : 'above sea level';
   el.innerHTML = `<div class="small muted">Height of each point, metres ${ref}:</div>` + path.map((p, i) =>
-    `<div class="row"><b class="pn">${i + 1}</b><input type="number" inputmode="decimal" min="0" max="500" value="${p.alt}" data-i="${i}"><span>m</span><button data-del="${i}">Remove</button></div>`).join('');
+    `<div class="row"><b class="pn">${i + 1}</b><input type="number" inputmode="decimal" min="0" max="${altMax()}" value="${p.alt}" data-i="${i}"><span>m</span><button data-del="${i}">Remove</button></div>`).join('');
   el.querySelectorAll('input').forEach(inp => inp.onchange = () => {
     const v = parseFloat(inp.value), p = path[+inp.dataset.i];
-    p.alt = isFinite(v) ? Math.max(0, Math.min(500, v)) : 30; inp.value = p.alt; clearResults(); draw();
+    p.alt = isFinite(v) ? Math.max(0, Math.min(altMax(), v)) : 30; inp.value = p.alt; clearResults(); draw();
   });
   el.querySelectorAll('button').forEach(b => b.onclick = () => { path.splice(+b.dataset.del, 1); clearResults(); renderPts(); draw(); });
 }
@@ -1273,9 +1274,17 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace' && path.length) { e.preventDefault(); path.pop(); clearResults(); renderPts(); draw(); }
 });
 
+/* altitude: the slider stops at the 120 m limit unless the person ticks the box */
+const altMax = () => $('altHi').checked ? 500 : 120;
+function applyAltMax() {
+  const m = altMax(); $('altR').max = m; $('alt').max = m;
+  if (!$('altHi').checked && (path.some(p => p.alt > 120) || num('alt', 15) > 120)) { path.forEach(p => { p.alt = Math.min(p.alt, 120); }); $('alt').value = Math.min(num('alt', 15), 120); renderPts(); clearResults(); draw(); }
+  $('altR').value = Math.min(num('alt', 15), m);
+}
+$('altHi').onchange = applyAltMax;
 /* altitude: slider and box change every point */
 function setAlt(v, fromRange) {
-  v = Math.max(1, Math.min(500, isFinite(v) ? v : 15));
+  v = Math.max(1, Math.min(altMax(), isFinite(v) ? v : 15));
   $('alt').value = v; $('altR').value = v;
   path.forEach(p => p.alt = v); clearResults(); renderPts(); draw();
 }
@@ -1917,6 +1926,8 @@ if (gear) { if (AIRCRAFT[gear.a]) $('aircraft').value = gear.a; if (gear.c !== u
 theme(!!store.get('light', false));
 const plan = store.get('plan', null);
 if (plan && plan.path && plan.path.length) { path = plan.path; pilot = plan.pilot; testSpots = plan.tests || []; }
+if (path.some(p => p.alt > 120) || num('alt', 15) > 120) $('altHi').checked = true;
+applyAltMax();
 syncUI(); draw(); renderPts();
 if (path.length) fit(); else $('searchRow').classList.add('show');
 // first launch: ask once what they fly, so the settings are right before any result is shown
