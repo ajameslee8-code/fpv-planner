@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-AU"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FPV Path Planner - Victoria</title>
 <style>/* required styles */
 
@@ -664,49 +664,190 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#111418;color:#eee;display:flex;height:100vh;height:100dvh}
-#panel{width:340px;overflow:auto;padding:10px;flex:none}#map{flex:1;min-height:0;cursor:crosshair}
-input,select,button{font:inherit;background:#1e242c;color:#eee;border:1px solid #3a434f;border-radius:6px;padding:7px;min-width:0}
-button,label.btn{cursor:pointer}button.on{background:#2563eb;border-color:#2563eb}button.go{background:#178a50;border-color:#178a50;font-weight:700;flex:1}
-button:disabled{opacity:.5}.row{display:flex;gap:6px;margin:6px 0;align-items:center}.row>select,.row>input[type=text]{flex:1}
-label.f{flex:1;display:flex;flex-direction:column;font-size:12px;color:#9aa7b5;gap:2px}
-label.btn{border:1px solid #3a434f;border-radius:6px;padding:7px;background:#1e242c}label.btn input{display:none}
-summary{cursor:pointer;margin:8px 0;color:#9aa7b5}.small,#status{font-size:12px;color:#9aa7b5;margin:6px 0}
-.sum{font-size:16px;display:flex;gap:10px;margin:8px 0}.warn{color:#f5a524;margin-top:6px}
-.card{border:1px solid #3a434f;border-radius:6px;padding:8px;cursor:pointer}.card span{flex:1}.card.on{border-color:#2563eb}a{color:#7ab4ff}
-#profile{width:100%;height:130px;display:none;background:#1e242c;border-radius:6px;margin-top:8px}
-.pt,.me,.spot{display:flex;align-items:center;justify-content:center;border-radius:12px;font:700 12px system-ui;border:2px solid #fff}
-.pt{background:#111418;color:#fff}.me{background:#2563eb;color:#fff}.spot{background:#178a50;color:#fff;border-radius:50%}
-#toggle{display:none}
-@media(max-width:760px){body{flex-direction:column}#map{order:0;flex:1}#panel{order:1;width:100%;height:48vh}
-#toggle{display:block;width:100%}body.min #panel{height:auto}body.min #panel>*:not(#toggle){display:none}}
+:root{--bg:#0f1316;--sheet:#14181c;--card:#1a1f24;--line:#2a3038;--tx:#e8ecef;--mu:#8d98a3;--or:#ff6a1f;--in:#0f1316}
+body.light{--sheet:#ffffff;--card:#f1f3f5;--line:#d6dce1;--tx:#14181c;--mu:#5b6670;--in:#ffffff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#map{position:absolute;inset:0}#map.pick{cursor:crosshair}
+.leaflet-top.leaflet-right{margin-top:64px}
+button,input,select{font:inherit;color:var(--tx);min-width:0}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px}
+input[type=number],input[type=text],input[type=date],input[type=time],select{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+input[type=range]{width:100%;accent-color:var(--or)}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bar{position:absolute;z-index:1100;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px}
+.tb{flex:1;max-width:70px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(18,22,26,.93);border-color:#2f3740;color:#fff}
+.tb svg{width:24px;height:24px}.tb.or{color:var(--or)}.tb.on{border-color:var(--or);color:var(--or)}
+#searchRow{position:absolute;z-index:1100;top:70px;left:10px;right:10px;display:none;gap:8px;background:var(--sheet);padding:8px;border-radius:16px;border:1px solid var(--line)}
+#searchRow.show{display:flex}#searchRow input{flex:1}
+#sheet,.panel{position:absolute;z-index:1200;left:8px;right:8px;bottom:8px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#sheet{height:58vh}#sheet.min{height:auto}#sheet.min #sbody{display:none}
+.panel{display:none;max-height:80vh}.panel.show{display:flex}
+#handle{padding:10px 0 6px;touch-action:none;cursor:grab;flex:none}#handle i{display:block;width:44px;height:5px;border-radius:3px;background:#3a434f;margin:0 auto}
+#sbody,.pbody{overflow:auto;padding:4px 14px 18px;flex:1;-webkit-overflow-scrolling:touch}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 4px}.phead h2{margin:0;font-size:24px}
+.phead button{padding:8px}
+#layersPanel{position:absolute;z-index:1300;top:68px;right:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:14px;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#layersPanel.show{display:block}
+.cap{font-size:12px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase;margin:12px 0 6px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:transparent;font-weight:700;padding:11px 6px}
+.seg button.on{background:var(--in);color:var(--or)}
+.tabs{margin:2px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.mainrow{display:flex;gap:12px;align-items:center}.mainrow .ico{width:48px;height:48px;border-radius:14px;background:var(--in);display:flex;align-items:center;justify-content:center;color:var(--or);flex:none}
+.mainrow h3{margin:0;font-size:22px}.muted{color:var(--mu)}.small{font-size:12px}
+.btns{display:flex;gap:10px;margin-top:12px}.btns button{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}button.pri:disabled,button.sec:disabled{opacity:.5}
+button.on{border-color:var(--or);color:var(--or)}
+#sheet[data-tab=best] .covOnly,#sheet[data-tab=cov] .bestOnly{display:none!important}
+#status{margin-top:10px;color:var(--mu);font-size:13px}
+#results .sum{font-size:17px;display:flex;gap:12px;margin:10px 0 6px;flex-wrap:wrap}.warn{color:#f5a524;margin-top:6px}
+.spotc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer;background:var(--card)}.spotc span{flex:1}.spotc.on{border-color:var(--or)}
+a,.lnk{color:var(--or);text-decoration:none;cursor:pointer}
+#profile{width:100%;height:120px;display:none;background:var(--card);border-radius:12px;margin-top:8px}
+.info{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.info span{color:var(--mu);margin-right:6px}.info .lnk{margin-left:auto}
+section{border-top:1px solid var(--line);padding:14px 0 6px;margin-top:8px}
+h4{margin:0 0 10px;font-size:17px;letter-spacing:.1em;display:flex;align-items:center;gap:12px;text-transform:uppercase}
+h4 em{font-style:normal;margin-left:auto;color:var(--mu);font-size:14px;letter-spacing:0;text-transform:none}
+.num{display:inline-flex;width:34px;height:34px;border:1px solid #7a3a18;border-radius:9px;align-items:center;justify-content:center;color:var(--or);font-size:18px}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0}.grow{flex:1}
+.altrow{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 4px;font-size:17px}.altrow small{color:var(--mu);font-size:14px}
+.altrow b,.altrow span{color:var(--or);font-family:ui-monospace,monospace;font-size:20px}.altrow input{width:84px;text-align:right;color:var(--or);font-size:18px;padding:6px 8px}
+.r2{display:flex;gap:10px;align-items:center;margin:10px 0}.r2>span:first-child{width:62px;font-size:17px}.r2 select{flex:1}
+.km{display:flex;align-items:center;gap:6px;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:0 10px;width:112px;flex:none}.km input{width:100%;border:0;background:transparent;padding:10px 0;text-align:right;font-size:17px}.km small{color:var(--mu)}
+select.need{border-color:var(--or)!important;box-shadow:0 0 0 3px rgba(255,106,31,.35)}
+.ask{color:var(--or);font-size:13px;margin:-4px 0 8px}
+details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-size:16px;list-style:none}summary:before{content:"+  ";color:var(--mu)}details[open]>summary:before{content:"\2212  "}
+.tog{display:flex;align-items:center;gap:12px;margin:14px 0;cursor:pointer;font-size:16px}.tog input[type=checkbox]{display:none}
+.tog i{width:50px;height:30px;border-radius:15px;background:#2a2f35;border:1px solid #444c55;position:relative;flex:none;transition:.15s}
+.tog i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#7b8590;transition:.15s}
+.tog input:checked+i{background:#5a2c12;border-color:var(--or)}.tog input:checked+i:after{left:23px;background:var(--or)}
+.tog input[type=number]{width:64px;padding:6px 8px;text-align:right}
+.legend .grad{height:10px;border-radius:5px;background:linear-gradient(90deg,#5a1a1a,#d9a032 55%,#2fbf71)}
+.legend .ticks{display:flex;justify-content:space-between;color:var(--mu);font-family:ui-monospace,monospace;margin:4px 0 10px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}.keys i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.keys i.st{height:10px;background:repeating-linear-gradient(135deg,#e5484d 0 3px,#fff 3px 6px)}.keys i.dt{background:repeating-linear-gradient(90deg,#f0d9a0 0 4px,transparent 4px 8px)}
+.foot{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-weight:700}.foot span{color:var(--mu);font-weight:400}
+.credit{color:var(--mu);font-size:11px;margin-top:8px}
+.pt,.me,.spot,.tst{display:flex;align-items:center;justify-content:center;border-radius:12px;font:700 12px system-ui;border:2px solid #fff}
+.pt{background:#111418;color:#fff}.me{background:var(--or);color:#fff}.spot{background:#178a50;color:#fff;border-radius:50%}.tst{background:#f5a524;color:#111}
+#pts{max-height:30vh;overflow:auto}#pts input{width:84px;flex:none}.pn{width:22px}
+.sunc{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.sunc h3{margin:2px 0 6px;font-size:24px}
+.tl{display:flex;height:22px;border-radius:11px;overflow:hidden;background:#5b8dd6;margin:4px 0}.tl i{display:block;height:100%}
+.tlab{display:flex;justify-content:space-between;color:var(--mu);font-family:ui-monospace,monospace;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mu)}.bars i{display:block;width:100%;background:#ffc857;border-radius:6px 6px 0 0}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.cm button{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 12px}.cm a{display:block;padding:9px 12px}
+.dp p{margin:8px 0;color:var(--mu)}.dp b{color:var(--tx)}
+@media(min-width:900px){#sheet,.panel{top:8px;left:8px;right:auto;width:410px;max-height:none;height:auto!important}#handle{display:none}#bar{left:430px}#searchRow{left:430px}}
 </style></head><body>
-<div id="panel">
-<button id="toggle">Show / hide controls</button>
-<div class="row"><input type="text" id="q" placeholder="Place in Victoria, or lat, lng"><button id="go">Go</button></div>
-<div class="row"><button id="locate" class="go" style="background:#2563eb;border-color:#2563eb">My location</button><button id="here" class="go" style="background:#2563eb;border-color:#2563eb">Stand here</button></div>
-<div class="row"><select id="aircraft" aria-label="Aircraft"></select></div>
-<div id="spec" class="small"></div>
-<div id="fpv"><div class="row"><select id="control" aria-label="Control link"></select></div>
-<div class="row" id="pwrRow"><label class="f">Control TX power<select id="power"><option value="14">25 mW</option><option value="20" selected>100 mW</option><option value="24">250 mW</option><option value="27">500 mW</option><option value="30">1 W</option></select></label></div></div>
-<div class="row"><button id="mPath" style="flex:1">Draw path</button><button id="mPilot" style="flex:1">Where I stand</button><button id="undo">Undo</button><button id="clear">Clear</button></div>
-<div class="row"><label class="f">Height for new points (m)<input type="number" id="alt" value="30" min="1" max="500"></label><button id="setAlt">Apply to all</button></div>
-<div class="row"><button class="go" id="check">Check my spot</button><button class="go" id="find">Find best spot</button></div>
-<div id="status">Tap the map to draw your flight line.</div>
-<div id="results"></div><canvas id="profile"></canvas>
-<details><summary>Settings, LiDAR and files</summary>
-<div class="row"><label class="f">Heights measured from<select id="ref"><option value="agl">Ground below drone</option><option value="home">Take-off point (DJI readout)</option></select></label></div>
-<div class="row"><label class="f">Interference<select id="env"><option value="rural">Rural / coast</option><option value="suburban" selected>Suburban</option><option value="urban">Urban</option></select></label>
-<label class="f">DJI radio mode<select id="radio"><option value="fcc">FCC</option><option value="ce">CE</option></select></label></div>
-<div class="row"><label class="f">Safety margin (dB)<input type="number" id="safety" value="10"></label><label class="f">Antenna height (m)<input type="number" id="antenna" value="1.5" step="0.1"></label></div>
-<div class="row"><label class="f">Search radius (m)<input type="number" id="radius" value="500" step="100" min="100" max="3000"></label><label class="f">Tree height (m)<input type="number" id="canopy" value="12" min="2" max="80"></label></div>
-<div class="row"><label><input type="checkbox" id="roads" checked> Only spots near a road or track</label></div>
-<div class="row"><label class="btn">Load LiDAR GeoTIFF<input type="file" id="tif" accept=".tif,.tiff" multiple></label></div>
-<div class="row"><label class="btn">Import GPX / KML<input type="file" id="import" accept=".gpx,.kml"></label><button id="export">Export KML</button></div>
-</details>
-<div class="small">Estimates only. Poles, wires, interference and unmapped trees are not included. Keep visual line of sight and check airspace before flying.</div>
-</div>
 <div id="map"></div>
+<div id="bar">
+<button class="tb or" id="bRadio" title="Radio settings"><svg viewBox="0 0 24 24"><path d="M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2M8.1 8.1a5.5 5.5 0 0 0 0 7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+<button class="tb" id="bSearch" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+<button class="tb" id="locate" title="My location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<button class="tb" id="bLayers" title="Layers"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+<button class="tb" id="bSun" title="Sun and shadows"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button>
+<button class="tb" id="bInfo" title="Data and how it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</div>
+<div id="searchRow"><input type="text" id="q" placeholder="Place in Victoria, or lat, lng"><button id="go" class="pri">Go</button></div>
+
+<div id="layersPanel">
+<div class="cap" style="margin-top:0">Base map</div>
+<div class="seg"><button id="baseSat" class="on">Satellite</button><button id="baseTopo">Topographic</button></div>
+<div class="cap">Overlays</div>
+<label class="tog"><input type="checkbox" id="lyRoads" checked><i></i>Roads, tracks and trails</label>
+<label class="tog"><input type="checkbox" id="lyHike"><i></i>Waymarked hiking routes</label>
+<label class="tog"><input type="checkbox" id="lySignal" checked><i></i>Signal map</label>
+<label class="tog"><input type="checkbox" id="lyLine" checked><i></i>Flight line</label>
+<div class="cap">Theme</div>
+<div class="seg"><button id="thDark" class="on">Dark</button><button id="thLight">Light (sunlight)</button></div>
+</div>
+
+<div id="sheet" data-tab="best">
+<div id="handle"><i></i></div>
+<div id="sbody">
+<div class="seg tabs"><button id="tabBest" class="on">Best spot</button><button id="tabCov">Coverage from a point</button></div>
+<div class="card">
+<div class="mainrow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-8 8-8s4 6 8 0"/></svg></div><div><h3 id="sumTitle">Draw your flight line</h3><div id="sumText" class="muted">Tap Start line, then tap the map</div></div></div>
+<div class="btns"><button id="settingsBtn" class="sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button><button id="find" class="pri bestOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Find best spot</button><button id="check" class="pri covOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Check my spot</button></div>
+<div id="status">Tap Start line, then tap the map to draw your flight line.</div>
+</div>
+<div id="results"></div><canvas id="profile"></canvas>
+<div class="card info" id="infoCard"><div><span>Terrain</span><b id="iTerrain">5 m / 30 m</b></div><div><span>Trees</span><b id="iTrees">mapped woods</b></div><div><span>Offline</span><b>none</b></div><a class="lnk" id="iData">Data</a></div>
+
+<section><h4><b class="num">1</b>Flight line<em id="lineInfo"></em></h4>
+<div class="muted">Draw on the map the route you want to film</div>
+<div class="row"><button id="mPath" class="sec grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Start line</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
+<div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
+<div class="row"><a id="example">Try the Arthurs Seat example</a></div>
+<details><summary>Edit the height of each point</summary><div id="pts"></div></details>
+</section>
+
+<section id="sec2"><h4><b class="num">2</b>Flight and radio</h4>
+<div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="500"> m</span></div>
+<input type="range" id="altR" min="1" max="120" value="15">
+<div class="r2"><span id="vlabel">Video</span><select id="aircraft"></select><span class="km"><input type="number" id="vkm" step="0.5" min="0.1"><small>km</small></span></div>
+<div class="r2" id="fpv"><span>Control</span><select id="control"></select><span class="km" id="ckmWrap"><input type="number" id="ckm" step="0.5" min="0.1"><small>km</small></span></div>
+<div class="ask" id="remoteAsk" style="display:none">Which remote are you using? Choose it in the Control box.</div>
+<div id="spec" class="muted small"></div>
+<p class="muted">The km value is the clear line-of-sight range used as a reference. Tune it to what you see in the field.</p>
+<details id="more"><summary>More options</summary>
+<div class="row"><label class="grow">DJI radio mode<select id="radio" style="width:100%"><option value="fcc">FCC</option><option value="ce">CE</option></select></label>
+<label class="grow">Interference<select id="env" style="width:100%"><option value="rural">Rural / coast</option><option value="suburban" selected>Suburban</option><option value="urban">Urban</option></select></label></div>
+<div class="row"><label class="grow">Heights measured from<select id="ref" style="width:100%"><option value="agl">Ground below drone</option><option value="home">Take-off point</option></select></label>
+<label class="grow">Tree height (m)<input type="number" id="canopy" value="12" min="2" max="80" style="width:100%"></label></div>
+<div class="row" id="pwrRow"><label class="grow">Control TX power<select id="power" style="width:100%"><option value="14">25 mW</option><option value="20" selected>100 mW</option><option value="24">250 mW</option><option value="27">500 mW</option><option value="30">1 W</option></select></label></div>
+<div class="row"><label class="lnk">Load LiDAR GeoTIFF<input type="file" id="tif" accept=".tif,.tiff" multiple style="display:none"></label><a id="export" style="margin-left:auto">Export KML</a></div>
+</details>
+<details><summary>Safety margin and antenna</summary>
+<div class="row"><label class="grow">Safety margin (dB)<input type="number" id="safety" value="6" min="0" max="20" style="width:100%"></label>
+<label class="grow">Your antenna height (m)<input type="number" id="antenna" value="1.5" step="0.1" min="0" max="10" style="width:100%"></label></div>
+</details>
+</section>
+
+<section><h4 class="bestOnly"><b class="num">3</b>Where I can stand</h4><h4 class="covOnly"><b class="num">3</b>Where I stand</h4>
+<div class="bestOnly">
+<div class="altrow"><div>Search radius <small>around the line</small></div><span id="radV">500 m</span></div>
+<input type="range" id="radius" min="100" max="3000" step="50" value="500">
+<label class="tog"><input type="checkbox" id="roads" checked><i></i><span>Only near paths, within <input type="number" id="roadDist" value="60" min="10" max="500"> m</span></label>
+</div>
+<div class="covOnly">
+<div class="row"><button id="mPilot" class="sec grow">Tap the map</button><button id="here" class="sec grow">Use my location</button></div>
+<label class="tog"><input type="checkbox" id="live"><i></i>Live GPS (you become the pilot)</label>
+<div class="row"><button id="mTest" class="sec grow">Add test spots</button><button id="cmp" class="pri grow">Compare my test spots</button></div>
+</div>
+<label class="tog"><input type="checkbox" id="cover" checked><i></i>Count trees and buildings</label>
+</section>
+
+<div class="legend"><div class="cap">% of the line with signal from each point</div><div class="grad"></div><div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+<div class="keys"><span><i style="background:#2fbf71"></i>green &ge; <b id="lgG">6 dB</b></span><span><i style="background:#f5a524"></i>yellow <b id="lgY">0 to 6 dB</b></span><span><i style="background:#e5484d"></i>red &lt; <b>0 dB</b></span><span><i class="st"></i>turn back</span><span><i class="dt"></i>dirt track</span></div></div>
+<div class="foot"><a id="share">Share plan (GPX)</a><span>Terrain, trees and OSM data</span></div>
+<div class="credit">Imagery &copy; Esri &middot; Map data &copy; OpenStreetMap contributors &middot; Elevation: Geoscience Australia, Mapzen/AWS &middot; Leaflet</div>
+</div></div>
+
+<div class="panel" id="sunPanel"><div class="phead"><h2>Sun and shadows</h2><button id="sClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pbody">
+<div class="row"><label class="grow muted">Date<input type="date" id="sDate" style="width:100%"></label><label class="grow muted">Time<input type="time" id="sTime" style="width:100%"></label></div>
+<input type="range" id="sSlide" min="0" max="1439" value="720">
+<label class="tog"><input type="checkbox" id="sOn" checked><i></i><b>Show sun and shadows on the map</b></label>
+<div class="keys"><span><span class="sw" style="background:#ffc857"></span>Sunlit area</span><span><span class="sw" style="background:#7c6ad6"></span>Shadow on map</span><span><span class="sw" style="background:#5b8dd6"></span>Sun below the horizon</span></div>
+<div class="row"><span class="muted">Time zone</span><select id="sTz" class="grow"></select></div>
+<div class="sunc"><div class="muted">Map centre</div><h3 id="sState">Direct sun</h3><div class="muted" id="sAz"></div></div>
+<div class="seg"><button id="sDay" class="on">Day</button><button id="sWeek">Week</button><button id="sYear">Year</button></div>
+<div id="sChart" style="margin-top:12px"></div><div id="sSum" class="muted" style="margin:8px 0"></div>
+<div class="muted small" id="sNote">Shadows come from terrain only, at ground level (trees and buildings are not included). The charts follow the map centre.</div>
+</div></div>
+
+<div class="panel" id="dataPanel"><div class="phead"><h2>How the signal is worked out</h2><button id="dClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pbody dp">
+<p><b>Terrain.</b> Geoscience Australia 5 m LiDAR elevation where it covers your area, otherwise about 30 m global terrain (Mapzen / AWS Terrarium). Load your own 1 m GeoTIFF (for example from ELVIS) under More options.</p>
+<p><b>Trees and buildings.</b> OpenStreetMap woods, tree rows and buildings. Trees use the tree height you set (default 12 m). Real canopy heights are not used yet. Buildings use the mapped height, or 3 m per level.</p>
+<p><b>Radio.</b> Free-space loss relative to each link's reference range (the km boxes), minus diffraction over the terrain between you and the drone (ITU-R P.526 knife-edge: the main ridge plus one either side), minus foliage loss (about 0.55 dB per metre at 2.4 GHz, 0.9 at 5.8 GHz, saturating at 30 dB). The weaker of video and control decides.</p>
+<p><b>Colours.</b> Green: margin at or above your safety margin. Yellow: margin from 0 dB up to the safety margin, or lost only because of trees that may be thinner than assumed. Red: lost even with light foliage. Striped: margin under 3 dB or line of sight blocked, so turn back.</p>
+<p><b>Not included.</b> Poles, wires, rock walls, ground and building reflections, interference, the drone body. Offline maps, places and real canopy heights are not built yet.</p>
+<p><b>Shortcuts.</b> Long-press the map (right-click on a computer) for quick actions. Backspace removes the last point, Esc or Enter stops drawing. Drag points and markers to adjust. Drag the bottom panel up or down on a phone.</p>
+<p><b>Limits.</b> These are estimates. Check on site, keep visual line of sight, and check airspace (CASA) before flying.</p>
+<p class="credit">Imagery &copy; Esri &middot; Map data &copy; OpenStreetMap contributors &middot; LiDAR &copy; Geoscience Australia &middot; Terrain tiles Mapzen / AWS &middot; Hiking routes waymarkedtrails.org &middot; Leaflet</p>
+</div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -762,12 +903,11 @@ function diffraction(z, h0, h1, step, fMHz) {
   return { loss: Math.min(loss, 50), v: m.v, i: m.i };
 }
 
-/* Weissberger modified exponential decay model */
+/* foliage: dB per metre grows with frequency (0.55 at 2.4 GHz, ~0.9 at 5.8 GHz), saturating at 30 dB */
 function foliage(depth, fMHz) {
   if (depth <= 0) return 0;
-  const f = fMHz / 1000;
-  const L = depth <= 14 ? 0.45 * f ** 0.284 * depth : 1.33 * f ** 0.284 * Math.min(depth, 400) ** 0.588;
-  return Math.min(L, 35);
+  const g = 0.55 * Math.pow(fMHz / 2440, 0.6), A = 30;
+  return A * (1 - Math.exp(-g * depth / A));
 }
 
 const fspl = (d, fMHz) => 32.44 + 20 * Math.log10(Math.max(d, 1) / 1000) + 20 * Math.log10(fMHz);
@@ -805,12 +945,14 @@ function evaluate(world, links, pilot, target, opt) {
   let worst = null;
   for (const link of links) {
     const dif = diffraction(z, h0, h1, step, link.fMHz);
-    const veg = foliage(depth, link.fMHz);
-    const margin = clearMargin(link, d, opt.env) - dif.loss - veg;
-    let grade = margin < 0 ? 0 : margin < opt.safety ? 1 : 2;
+    const veg = foliage(depth, link.fMHz), light = foliage(depth * 0.25, link.fMHz);
+    const base = clearMargin(link, d, opt.env) - dif.loss;
+    const margin = base - veg;
+    /* red only if even light foliage would cut the link; trees that "depend on density" stay yellow */
+    let grade = base - light < 0 ? 0 : margin < opt.safety ? 1 : 2;
     if (dif.v > 1) grade = 0;                       // deeply shadowed
     else if (dif.v > 0 || depth > 10) grade = Math.min(grade, 1); // line of sight broken
-    const r = { grade, margin, d, depth, v: dif.v, edge: dif.i, link: link.name, z, ground, trees, h0, h1, step };
+    const r = { grade, margin, turn: margin < 3 || dif.v > 0, d, depth, v: dif.v, edge: dif.i, link: link.name, z, ground, trees, h0, h1, step };
     if (!worst || r.grade < worst.grade || (r.grade === worst.grade && r.margin < worst.margin)) worst = r;
   }
   return worst;
@@ -843,7 +985,27 @@ function toUTM(lat, lng, zone) {
   return [x, y];
 }
 
-const api = { dist, knife, diffraction, foliage, fspl, clearMargin, evaluate, scoreSpot, toUTM };
+/* sun position: azimuth in degrees clockwise from north */
+function sunPos(date, lat, lng) {
+  const d = date.valueOf() / 864e5 - 0.5 + 2440588 - 2451545, lw = -lng * D2R, phi = lat * D2R;
+  const Ma = D2R * (357.5291 + 0.98560028 * d), C = D2R * (1.9148 * Math.sin(Ma) + 0.02 * Math.sin(2 * Ma) + 0.0003 * Math.sin(3 * Ma));
+  const Ls = Ma + C + D2R * 102.9372 + Math.PI, e = D2R * 23.4397;
+  const dec = Math.asin(Math.sin(e) * Math.sin(Ls)), ra = Math.atan2(Math.sin(Ls) * Math.cos(e), Math.cos(Ls));
+  const H = D2R * (280.16 + 360.9856235 * d) - lw - ra;
+  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  return { alt: alt / D2R, az: (az / D2R + 180 + 360) % 360 };
+}
+/* is the ground at lat,lng in terrain shadow? ground(lat,lng) -> metres */
+function shadowed(ground, lat, lng, sun, step, maxDist) {
+  if (sun.alt <= 0) return true;
+  const z0 = ground(lat, lng) + 0.5, t = Math.tan(sun.alt * D2R), a = sun.az * D2R;
+  const dN = Math.cos(a) / 111320, dE = Math.sin(a) / (111320 * Math.cos(lat * D2R));
+  for (let s = step; s <= maxDist; s += step) if (ground(lat + dN * s, lng + dE * s) > z0 + s * t) return true;
+  return false;
+}
+
+const api = { sunPos, shadowed, foliage, dist, knife, diffraction, foliage, fspl, clearMargin, evaluate, scoreSpot, toUTM };
 if (typeof module !== 'undefined') module.exports = api; else root.Model = api;
 })(this);
 </script>
@@ -878,11 +1040,13 @@ const CONTROL = {
   e24_150:['ELRS 2.4 GHz, 150 Hz', 2440, -112],
   e24_250:['ELRS 2.4 GHz, 250 Hz', 2440, -108],
   e24_500:['ELRS 2.4 GHz, 500 Hz', 2440, -105],
-  dji:    ['DJI FPV controller (through air unit)', 0, 0]
+  dji_rc3:    ['DJI FPV Remote Controller 3', 0, 0],
+  dji_motion: ['DJI RC Motion 3', 0, 0]
 };
 const COL = ['#e5484d', '#f5a524', '#2fbf71'];
 
 for (const k in AIRCRAFT) $('aircraft').add(new Option(AIRCRAFT[k][0], k));
+$('control').add(new Option('Choose your remote...', ''));
 for (const k in CONTROL) $('control').add(new Option(CONTROL[k][0], k));
 
 const store = {
@@ -890,31 +1054,89 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 
-let path = [], pilot = null, mode = 'path', world = null, worldKey = '', lidar = [], spots = [], busy = false;
+let path = [], pilot = null, mode = 'none', world = null, worldKey = '', lidar = [], spots = [], testSpots = [], busy = false, resNote = '';
 
-const map = L.map('map', { zoomControl: false }).setView([-38.22, 145.04], 13);
-L.control.zoom({ position: 'bottomright' }).addTo(map);
+const map = L.map('map', { zoomControl: false, tapHold: true }).setView([-38.22, 145.04], 13);
+L.control.zoom({ position: 'topright' }).addTo(map);
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri' }).addTo(map);
 const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Topo &copy; Esri' });
-L.control.layers({ Satellite: sat, Topo: topo }, null, { position: 'bottomright' }).addTo(map);
-const gPath = L.layerGroup().addTo(map), gPilot = L.layerGroup().addTo(map), gRes = L.layerGroup().addTo(map), gSpots = L.layerGroup().addTo(map);
+const roadsT = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
+const hikeT = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', { maxZoom: 18, opacity: .85, attribution: 'Routes &copy; waymarkedtrails.org' });
+const gHeat = L.layerGroup().addTo(map), gPath = L.layerGroup().addTo(map), gPilot = L.layerGroup().addTo(map), gRes = L.layerGroup().addTo(map), gSpots = L.layerGroup().addTo(map), gTest = L.layerGroup().addTo(map);
 
 const status = t => { $('status').textContent = t; };
 const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+function fit() { const wide = innerWidth >= 900; map.fitBounds(path.map(p => [p.lat, p.lng]), { maxZoom: 16, paddingTopLeft: [wide ? 440 : 30, 80], paddingBottomRight: [30, wide ? 30 : Math.round(innerHeight * .58) + 20] }); }
+const fmtDist = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
 
-function setMode(m) {
-  mode = m;
-  $('mPath').classList.toggle('on', m === 'path');
-  $('mPilot').classList.toggle('on', m === 'pilot');
+/* ---------- layout: tabs, sheet, panels ---------- */
+function setTab(t) {
+  $('sheet').dataset.tab = t;
+  $('tabBest').classList.toggle('on', t === 'best'); $('tabCov').classList.toggle('on', t === 'cov');
+  clearResults(); if (t === 'cov' && !pilot && !path.length) status('Tap "Use my location" or tap the map to set where you stand.');
+  refreshSummary();
 }
-$('mPath').onclick = () => setMode('path');
-$('mPilot').onclick = () => setMode('pilot');
+$('tabBest').onclick = () => setTab('best'); $('tabCov').onclick = () => setTab('cov');
+$('settingsBtn').onclick = $('bRadio').onclick = () => { $('sheet').classList.remove('min'); $('sheet').style.height = ''; $('sec2').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('bSearch').onclick = () => { $('searchRow').classList.toggle('show'); if ($('searchRow').classList.contains('show')) $('q').focus(); };
+$('bLayers').onclick = () => { closePanels(true); $('layersPanel').classList.toggle('show'); $('bLayers').classList.toggle('on'); };
+$('bSun').onclick = () => openPanel('sunPanel'); $('bInfo').onclick = $('iData').onclick = () => openPanel('dataPanel');
+$('sClose').onclick = $('dClose').onclick = () => closePanels();
+function openPanel(id) { closePanels(true); $('sheet').style.display = 'none'; $(id).classList.add('show'); $('bSun').classList.toggle('on', id === 'sunPanel'); if (id === 'sunPanel') sunUpdate(); }
+function closePanels(keepSheet) {
+  $('sunPanel').classList.remove('show'); $('dataPanel').classList.remove('show'); $('layersPanel').classList.remove('show');
+  $('bSun').classList.remove('on'); $('bLayers').classList.remove('on');
+  if (!keepSheet) $('sheet').style.display = '';
+  if (!$('sunPanel').classList.contains('show')) sunOverlayOff();
+}
+/* drag the bottom sheet on a phone */
+(function () {
+  const h = $('handle'), sh = $('sheet'); let y0 = 0, h0 = 0, drag = false;
+  h.addEventListener('pointerdown', e => { if (innerWidth >= 900) return; drag = true; y0 = e.clientY; h0 = sh.getBoundingClientRect().height; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointermove', e => { if (!drag) return; const v = Math.max(70, Math.min(innerHeight * .9, h0 + (y0 - e.clientY))); sh.classList.remove('min'); sh.style.height = v + 'px'; });
+  const end = () => { if (!drag) return; drag = false; const v = sh.getBoundingClientRect().height; if (v < 160) { sh.classList.add('min'); sh.style.height = ''; } };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+  h.addEventListener('click', () => { if (sh.classList.contains('min')) { sh.classList.remove('min'); sh.style.height = ''; } });
+})();
 
-function clearResults() { gRes.clearLayers(); gSpots.clearLayers(); spots = []; $('results').innerHTML = ''; $('profile').style.display = 'none'; }
+/* ---------- layers panel ---------- */
+function base(s) { $('baseSat').classList.toggle('on', s); $('baseTopo').classList.toggle('on', !s); if (s) { map.removeLayer(topo); sat.addTo(map); } else { map.removeLayer(sat); topo.addTo(map); } sat.bringToBack(); topo.bringToBack(); }
+$('baseSat').onclick = () => base(true); $('baseTopo').onclick = () => base(false);
+$('lyRoads').onchange = e => e.target.checked ? roadsT.addTo(map) : map.removeLayer(roadsT);
+$('lyHike').onchange = e => e.target.checked ? hikeT.addTo(map) : map.removeLayer(hikeT);
+const showLayer = (g, on) => on ? g.addTo(map) : map.removeLayer(g);
+$('lySignal').onchange = e => [gRes, gHeat, gSpots].forEach(g => showLayer(g, e.target.checked));
+$('lyLine').onchange = e => showLayer(gPath, e.target.checked);
+function theme(light) { document.body.classList.toggle('light', light); $('thLight').classList.toggle('on', light); $('thDark').classList.toggle('on', !light); store.set('light', light); }
+$('thDark').onclick = () => theme(false); $('thLight').onclick = () => theme(true);
+
+/* ---------- modes ---------- */
+function setMode(m) {
+  mode = mode === m ? 'none' : m;
+  $('mPath').classList.toggle('on', mode === 'path'); $('mPilot').classList.toggle('on', mode === 'pilot'); $('mTest').classList.toggle('on', mode === 'test');
+  $('map').classList.toggle('pick', mode !== 'none');
+  $('mPath').lastChild.textContent = mode === 'path' ? 'Finish line' : path.length ? 'Continue line' : 'Start line';
+  if (mode === 'path') status('Tap the map to add points. Enter or Finish line stops.');
+  if (mode === 'pilot') status('Tap the map where you will stand.');
+  if (mode === 'test') status('Tap the map to drop test spots. Tap a spot to check it, or press Compare my test spots.');
+}
+$('mPath').onclick = () => setMode('path'); $('mPilot').onclick = () => setMode('pilot'); $('mTest').onclick = () => setMode('test');
+
+function clearResults() { gRes.clearLayers(); gSpots.clearLayers(); gHeat.clearLayers(); spots = []; resNote = ''; $('results').innerHTML = ''; $('profile').style.display = 'none'; }
+
+function pathLen() { let t = 0; for (let i = 1; i < path.length; i++) t += M.dist(path[i - 1], path[i]); return t; }
+function refreshSummary() {
+  const n = path.length, alt = n ? Math.round(path.reduce((s, p) => s + p.alt, 0) / n) : num('alt', 15);
+  $('sumTitle').textContent = n > 1 ? 'Flight line ready' : n === 1 ? 'Add more points' : 'Draw your flight line';
+  $('sumText').textContent = resNote || (n ? `${n} point${n > 1 ? 's' : ''} · ${fmtDist(pathLen())} · drone at ${alt} m` : 'Tap Start line, then tap the map');
+  $('lineInfo').textContent = n ? `${fmtDist(pathLen())}` : '';
+  $('lgG').textContent = num('safety', 6) + ' dB'; $('lgY').textContent = '0 to ' + num('safety', 6) + ' dB';
+  $('mPath').lastChild.textContent = mode === 'path' ? 'Finish line' : n ? 'Continue line' : 'Start line';
+}
 
 function draw() {
   gPath.clearLayers(); gPilot.clearLayers();
-  if (path.length > 1) L.polyline(path, { color: '#fff', weight: 3, dashArray: '6 6' }).addTo(gPath);
+  if (path.length > 1) L.polyline(path, { color: '#fff', weight: 3, dashArray: '6 6', interactive: false }).addTo(gPath);
   path.forEach((p, i) => {
     const m = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: 'pt', html: i + 1, iconSize: [24, 24] }) }).addTo(gPath);
     m.bindTooltip(p.alt + ' m');
@@ -924,30 +1146,95 @@ function draw() {
     const m = L.marker([pilot.lat, pilot.lng], { draggable: true, icon: L.divIcon({ className: 'me', html: 'YOU', iconSize: [40, 24] }) }).addTo(gPilot);
     m.on('dragend', () => { pilot = m.getLatLng(); clearResults(); draw(); });
   }
-  store.set('plan', { path, pilot });
+  gTest.clearLayers();
+  testSpots.forEach((p, i) => {
+    const m = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: 'tst', html: 'T' + (i + 1), iconSize: [30, 24] }) }).addTo(gTest);
+    m.on('dragend', () => { Object.assign(testSpots[i], { lat: m.getLatLng().lat, lng: m.getLatLng().lng }); clearResults(); draw(); });
+    m.on('click', () => { pilot = L.latLng(p.lat, p.lng); clearResults(); draw(); $('check').click(); });
+  });
+  store.set('plan', { path, pilot, tests: testSpots });
+  refreshSummary();
 }
 
+/* editable height for every path point */
+function renderPts() {
+  const el = $('pts');
+  if (!path.length) { el.innerHTML = ''; return; }
+  const ref = $('ref').value === 'agl' ? 'above the ground below the drone' : 'above take-off';
+  el.innerHTML = `<div class="small muted">Height of each point, metres ${ref}:</div>` + path.map((p, i) =>
+    `<div class="row"><b class="pn">${i + 1}</b><input type="number" inputmode="decimal" min="1" max="500" value="${p.alt}" data-i="${i}"><span>m</span><button data-del="${i}">Remove</button></div>`).join('');
+  el.querySelectorAll('input').forEach(inp => inp.onchange = () => {
+    const v = parseFloat(inp.value), p = path[+inp.dataset.i];
+    p.alt = isFinite(v) ? Math.max(1, Math.min(500, v)) : 30; inp.value = p.alt; clearResults(); draw();
+  });
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { path.splice(+b.dataset.del, 1); clearResults(); renderPts(); draw(); });
+}
+
+let noClickUntil = 0;
 map.on('click', e => {
-  if (busy) return;
+  if (Date.now() < noClickUntil) return;
+  closePanels(true); $('layersPanel').classList.remove('show'); $('bLayers').classList.remove('on');
+  if (busy || mode === 'none') return;
   clearResults();
   if (mode === 'pilot') pilot = e.latlng;
-  else path.push({ lat: e.latlng.lat, lng: e.latlng.lng, alt: num('alt', 30) });
-  draw();
+  else if (mode === 'test') testSpots.push({ lat: e.latlng.lat, lng: e.latlng.lng });
+  else path.push({ lat: e.latlng.lat, lng: e.latlng.lng, alt: num('alt', 15) });
+  draw(); renderPts();
 });
-$('undo').onclick = () => { path.pop(); clearResults(); draw(); };
-$('clear').onclick = () => { path = []; pilot = null; clearResults(); draw(); };
-$('setAlt').onclick = () => { path.forEach(p => p.alt = num('alt', 30)); clearResults(); draw(); };
-let me = null, meDot = null, meAcc = null, wantStand = false;
+/* long press (or right click) menu */
+map.on('contextmenu', e => {
+  noClickUntil = Date.now() + 600;
+  const ll = e.latlng, box = document.createElement('div'); box.className = 'cm';
+  const add = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { map.closePopup(); f(); }; box.appendChild(b); };
+  add(path.length ? 'Extend the line here' : 'Start the line here', () => { clearResults(); path.push({ lat: ll.lat, lng: ll.lng, alt: num('alt', 15) }); draw(); renderPts(); });
+  add('Stand here', () => { clearResults(); pilot = ll; draw(); });
+  add('Copy coordinates', () => { const t = ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6); try { navigator.clipboard.writeText(t); status('Copied ' + t); } catch (x) { status(t); } });
+  const a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Navigate here';
+  a.href = `https://www.google.com/maps/dir/?api=1&destination=${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}`; box.appendChild(a);
+  L.popup({ closeButton: false, minWidth: 190 }).setLatLng(ll).setContent(box).openOn(map);
+});
+$('undo').onclick = () => { if (mode === 'test') testSpots.pop(); else path.pop(); clearResults(); renderPts(); draw(); };
+$('clear').onclick = () => { path = []; pilot = null; testSpots = []; clearResults(); renderPts(); draw(); };
+$('example').onclick = () => {
+  path = [{ lat: -38.3560, lng: 144.9500, alt: num('alt', 15) }, { lat: -38.3595, lng: 144.9560, alt: num('alt', 15) }];
+  pilot = null; clearResults(); renderPts(); draw(); fit(); if (mode === 'path') setMode('path');
+  status('Example loaded. Press Find best spot.');
+};
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === 'Enter' || e.key === 'Escape') { if (mode !== 'none') setMode(mode); }
+  else if (e.key === 'Backspace' && path.length) { e.preventDefault(); path.pop(); clearResults(); renderPts(); draw(); }
+});
+
+/* altitude: slider and box change every point */
+function setAlt(v, fromRange) {
+  v = Math.max(1, Math.min(500, isFinite(v) ? v : 15));
+  $('alt').value = v; $('altR').value = Math.min(120, v);
+  path.forEach(p => p.alt = v); clearResults(); renderPts(); draw();
+}
+$('altR').oninput = () => setAlt(parseFloat($('altR').value)); $('alt').onchange = () => setAlt(parseFloat($('alt').value));
+
+/* ---------- location ---------- */
+let me = null, meDot = null, meAcc = null, wantStand = false, liveOn = false, liveT = 0;
 const locate = () => { status('Finding your location...'); map.locate({ setView: true, maxZoom: 17, enableHighAccuracy: true, timeout: 20000 }); };
 $('locate').onclick = () => { wantStand = false; locate(); };
 $('here').onclick = () => { wantStand = true; if (me) map.fire('locationfound', { latlng: me, accuracy: 0, cached: true }); else locate(); };
+$('live').onchange = e => {
+  liveOn = e.target.checked;
+  if (liveOn) { status('Waiting for GPS...'); map.locate({ watch: true, setView: false, enableHighAccuracy: true, maximumAge: 2000 }); }
+  else map.stopLocate();
+};
 map.on('locationfound', e => {
   me = e.latlng;
   if (meDot) { map.removeLayer(meDot); map.removeLayer(meAcc); }
   meAcc = L.circle(me, { radius: e.accuracy || 1, color: '#2563eb', weight: 1, fillOpacity: .1, interactive: false }).addTo(map);
   meDot = L.circleMarker(me, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1, interactive: false }).addTo(map);
   if (e.cached) map.setView(me, Math.max(map.getZoom(), 16));
-  if (wantStand) { pilot = me; clearResults(); draw(); wantStand = false; status('Set as where you stand (accuracy about ' + Math.round(e.accuracy || 0) + ' m).'); }
+  if (liveOn) {
+    pilot = me; gPilot.clearLayers(); draw();
+    if (world && path.length && Date.now() - liveT > 3000) { liveT = Date.now(); gRes.clearLayers(); resNote = ''; try { $('results').innerHTML = paint(world); } catch (x) {} }
+    status('Live GPS: you are the pilot (accuracy about ' + Math.round(e.accuracy || 0) + ' m).');
+  } else if (wantStand) { pilot = me; clearResults(); draw(); wantStand = false; status('Set as where you stand (accuracy about ' + Math.round(e.accuracy || 0) + ' m).'); }
   else status('You are here (accuracy about ' + Math.round(e.accuracy || 0) + ' m).');
 });
 map.on('locationerror', e => status('Could not get your location: ' + (e.code === 1 ? 'permission denied. In Chrome tap the padlock next to the address, then Permissions, then allow Location.' : e.message)));
@@ -958,33 +1245,62 @@ $('go').onclick = async () => {
   try {
     const r = await (await fetch('https://photon.komoot.io/api/?limit=1&bbox=140.9,-39.2,150,-33.9&q=' + encodeURIComponent(q))).json();
     if (!r.features.length) return status('No match in Victoria.');
-    const c = r.features[0].geometry.coordinates; map.setView([c[1], c[0]], 15);
+    const c = r.features[0].geometry.coordinates; map.setView([c[1], c[0]], 15); $('searchRow').classList.remove('show');
   } catch (e) { status('Search unavailable. Paste "lat, lng" instead.'); }
 };
 $('q').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
-$('aircraft').onchange = $('control').onchange = () => { syncUI(); clearResults(); };
-['env', 'power', 'radio', 'safety', 'antenna', 'ref', 'radius', 'canopy'].forEach(id => $(id).onchange = () => { if (id === 'radius') worldKey = ''; if (id === 'canopy') worldKey = ''; clearResults(); });
+
+/* ---------- radio settings ---------- */
+let vkmEdited = false, ckmEdited = false;
+function freeKm(c, tx) { const f = CONTROL[c][1], fs = tx - CONTROL[c][2]; return Math.pow(10, (fs - 32.44 - 20 * Math.log10(f)) / 20); }
+function defaultKm() {
+  const a = AIRCRAFT[$('aircraft').value], c = $('control').value;
+  if (!vkmEdited) $('vkm').value = $('radio').value === 'fcc' ? a[1] : a[2];
+  if (!ckmEdited && c && !c.startsWith('dji')) $('ckm').value = Math.min(40, Math.max(1, Math.round(0.25 * freeKm(c, +$('power').value))));
+}
 function syncUI() {
-  const fpv = $('aircraft').value.startsWith('o4');
+  const fpv = $('aircraft').value.startsWith('o4'), c = $('control').value;
   $('fpv').style.display = fpv ? '' : 'none';
-  $('pwrRow').style.display = fpv && $('control').value !== 'dji' ? '' : 'none';
+  $('ckmWrap').style.display = c && c.startsWith('dji') ? 'none' : '';
+  $('pwrRow').style.display = fpv && c && !c.startsWith('dji') ? '' : 'none';
+  $('control').classList.toggle('need', fpv && !c); $('remoteAsk').style.display = fpv && !c ? '' : 'none';
+  $('vlabel').textContent = 'Video';
   const a = AIRCRAFT[$('aircraft').value];
   $('spec').textContent = `Rated open-sky range ${a[1]} km FCC / ${a[2]} km CE` + (a[4] ? '' : ' (not yet checked against DJI)');
-  store.set('gear', { a: $('aircraft').value, c: $('control').value, p: $('power').value });
+  defaultKm(); refreshSummary();
+  store.set('gear', { a: $('aircraft').value, c: $('control').value, p: $('power').value, r: $('radio').value });
 }
+$('aircraft').onchange = () => { vkmEdited = false; ckmEdited = false; syncUI(); clearResults(); };
+$('control').onchange = () => { ckmEdited = false; syncUI(); clearResults(); };
+$('radio').onchange = () => { vkmEdited = false; syncUI(); clearResults(); };
+$('power').onchange = () => { ckmEdited = false; syncUI(); clearResults(); };
+$('vkm').oninput = () => { vkmEdited = true; clearResults(); }; $('ckm').oninput = () => { ckmEdited = true; clearResults(); };
+['env', 'safety', 'antenna', 'canopy', 'roadDist', 'cover'].forEach(id => $(id).onchange = () => { clearResults(); refreshSummary(); });
+$('radius').oninput = () => { $('radV').textContent = $('radius').value + ' m'; };
+$('radius').onchange = () => { worldKey = ''; raw = null; clearResults(); };
+$('ref').onchange = () => { clearResults(); renderPts(); };
+
+function remoteOk() {
+  if ($('aircraft').value.startsWith('o4') && !$('control').value) {
+    $('control').classList.add('need'); $('remoteAsk').style.display = '';
+    $('control').scrollIntoView({ block: 'center' }); $('control').focus();
+    status('Choose which remote you are using first (the box is highlighted).'); return false;
+  }
+  return true;
+}
+const forHome = (w, pts, p) => $('ref').value === 'agl' ? pts : pts.map(s => ({ ...s, alt: w.ground(p.lat, p.lng) + s.h }));
 
 function links() {
-  const a = AIRCRAFT[$('aircraft').value], fcc = $('radio').value === 'fcc';
-  const out = [{ name: 'video', type: 'dji', rangeKm: fcc ? a[1] : a[2], fMHz: a[3] }];
-  const c = $('control').value;
-  if ($('aircraft').value.startsWith('o4') && c !== 'dji')
-    out.push({ name: 'control', type: 'rc', fMHz: CONTROL[c][1], sensDbm: CONTROL[c][2], txDbm: +$('power').value });
+  const a = AIRCRAFT[$('aircraft').value], c = $('control').value;
+  const out = [{ name: 'video', type: 'dji', rangeKm: Math.max(.1, num('vkm', 10)), fMHz: a[3] }];
+  if ($('aircraft').value.startsWith('o4') && CONTROL[c] && !c.startsWith('dji'))
+    out.push({ name: 'control', type: 'dji', rangeKm: Math.max(.1, num('ckm', 5)), fMHz: CONTROL[c][1] });
   return out;
 }
 
 /* ---------- world data ---------- */
 function bounds() {
-  const pts = path.concat(pilot ? [pilot] : []);
+  const pts = path.concat(pilot ? [pilot] : [], testSpots);
   let s = 90, w = 180, n = -90, e = -180;
   pts.forEach(p => { s = Math.min(s, p.lat); n = Math.max(n, p.lat); w = Math.min(w, p.lng); e = Math.max(e, p.lng); });
   const pad = num('radius', 500) + 150, dLat = pad / 111320, dLng = pad / (111320 * Math.cos(s * Math.PI / 180));
@@ -1124,7 +1440,7 @@ function rasterise(b, els) {
     if (el.type === 'relation' && !(t.natural === 'wood' || t.landuse === 'forest')) continue;
     for (const g of geoms) {
       if (t.highway) {
-        road.lineWidth = 60 / res; road.strokeStyle = '#fff'; road.lineCap = 'round';
+        road.lineWidth = 2 * num('roadDist', 60) / res; road.strokeStyle = '#fff'; road.lineCap = 'round';
         road.beginPath(); trace(road, g); road.stroke();
       } else if (t.building) {
         const h = Math.min(250, parseFloat(t.height) || (parseFloat(t['building:levels']) || 2) * 3);
@@ -1137,22 +1453,28 @@ function rasterise(b, els) {
   const T = tree.getImageData(0, 0, W, H).data, B = bld.getImageData(0, 0, W, H).data, R = road.getImageData(0, 0, W, H).data;
   const idx = (lat, lng) => { const x = Math.floor(X(lng)), y = Math.floor(Y(lat)); return x < 0 || y < 0 || x >= W || y >= H ? -1 : (y * W + x) * 4; };
   return {
-    cover(lat, lng) { const i = idx(lat, lng); return i < 0 ? { tree: 0, bld: 0 } : { tree: T[i + 3] > 127 ? T[i] : 0, bld: B[i + 3] > 200 ? B[i] : 0 }; },
+    cover(lat, lng) { if (!$('cover').checked) return { tree: 0, bld: 0 }; const i = idx(lat, lng); return i < 0 ? { tree: 0, bld: 0 } : { tree: T[i + 3] > 127 ? T[i] : 0, bld: B[i + 3] > 200 ? B[i] : 0 }; },
     nearRoad(lat, lng) { const i = idx(lat, lng); return i >= 0 && R[i + 3] > 127; }
   };
 }
 
+let raw = null;
 async function loadWorld() {
   const b = bounds();
   const span = Math.max(M.dist({ lat: b.s, lng: b.w }, { lat: b.n, lng: b.w }), M.dist({ lat: b.s, lng: b.w }, { lat: b.s, lng: b.e }));
-  if (span > 12000) throw new Error('Area is over 12 km across. Shorten the path or reduce the search radius.');
-  const key = [b.s, b.w, b.n, b.e].map(v => v.toFixed(4)).join() + $('canopy').value + lidar.length;
-  if (key === worldKey) return world;
-  status('Loading terrain, trees and buildings...');
-  const mx = (b.e - b.w) * 111320 * Math.cos(b.s * Math.PI / 180), my = (b.n - b.s) * 111320;
-  const W = Math.min(2000, Math.ceil(mx / 5)), H = Math.min(2000, Math.ceil(my / 5));
-  const [ga, tr, osm] = await Promise.allSettled([loadGA(b, W, H), loadTerrarium(b), loadOSM(b)]);
-  if (ga.status === 'rejected' && tr.status === 'rejected' && !lidar.length) throw new Error('No terrain data could be loaded. Check your connection.');
+  if (span > 12000) throw new Error('Area is over 12 km across. Shorten the line or reduce the search radius.');
+  const bkey = [b.s, b.w, b.n, b.e].map(v => v.toFixed(4)).join() + '|' + lidar.length;
+  const key = bkey + '|' + $('canopy').value + '|' + $('roadDist').value;
+  if (key === worldKey && world) return world;
+  if (!raw || raw.key !== bkey) {
+    status('Loading terrain, trees and buildings...');
+    const mx = (b.e - b.w) * 111320 * Math.cos(b.s * Math.PI / 180), my = (b.n - b.s) * 111320;
+    const W = Math.min(2000, Math.ceil(mx / 5)), H = Math.min(2000, Math.ceil(my / 5));
+    const [ga, tr, osm] = await Promise.allSettled([loadGA(b, W, H), loadTerrarium(b), loadOSM(b)]);
+    if (ga.status === 'rejected' && tr.status === 'rejected' && !lidar.length) throw new Error('No terrain data could be loaded. Check your connection.');
+    raw = { key: bkey, b, ga, tr, osm };
+  }
+  const { ga, tr, osm } = raw;
   const used = { lidar: 0, ga: 0, tr: 0, none: 0 };
   const ground = (lat, lng) => {
     let v = lidar.length ? lidarAt(lat, lng) : null;
@@ -1162,8 +1484,11 @@ async function loadWorld() {
     used.none++; return 0;
   };
   const r = rasterise(b, osm.status === 'fulfilled' ? osm.value : []);
-  world = { ground, cover: r.cover, nearRoad: r.nearRoad, used, osmOk: osm.status === 'fulfilled', gaErr: ga.status === 'rejected' ? ga.reason.message : '' };
+  world = { ground, cover: r.cover, nearRoad: r.nearRoad, used, osmOk: osm.status === 'fulfilled', gaErr: ga.status === 'rejected' ? ga.reason.message : '', hasGA: ga.status === 'fulfilled' };
   worldKey = (ga.status === 'fulfilled' && world.osmOk) ? key : '';
+  if (!(ga.status === 'fulfilled' && world.osmOk)) raw = null;
+  $('iTerrain').textContent = lidar.length ? 'your LiDAR' : ga.status === 'fulfilled' ? '5 m LiDAR' : '30 m';
+  $('iTrees').textContent = world.osmOk ? 'mapped woods' : 'not loaded';
   return world;
 }
 
@@ -1193,23 +1518,29 @@ function samples(w, spacing, max) {
   }
   return out;
 }
-const options = () => ({ env: $('env').value, safety: num('safety', 10), antenna: num('antenna', 1.5), step: 8 });
+
+const options = () => ({ env: $('env').value, safety: num('safety', 6), antenna: num('antenna', 1.5), step: 8 });
 
 function paint(w) {
   gRes.clearLayers();
   const pts = samples(w, 15, 400), opt = options(), L_ = links();
   const res = pts.map(p => M.evaluate(w, L_, pilot, p, opt));
-  for (let i = 1; i < pts.length; i++)
-    L.polyline([pts[i - 1], pts[i]], { color: COL[res[i].grade], weight: 7, interactive: false }).addTo(gRes);
+  for (let i = 1; i < pts.length; i++) {
+    const seg = [pts[i - 1], pts[i]];
+    L.polyline(seg, { color: COL[res[i].grade], weight: 7, interactive: false }).addTo(gRes);
+    if (res[i].turn) L.polyline(seg, { color: '#fff', weight: 7, dashArray: '3 6', interactive: false }).addTo(gRes);
+  }
   let wi = 0; res.forEach((r, i) => { if (r.grade < res[wi].grade || (r.grade === res[wi].grade && r.margin < res[wi].margin)) wi = i; });
   res.forEach((r, i) => L.circleMarker(pts[i], { radius: 7, opacity: 0, fillOpacity: 0 }).addTo(gRes).on('click', e => { L.DomEvent.stop(e); profile(r); }));
   L.circleMarker(pts[wi], { radius: 9, color: '#fff', weight: 3, fill: false, interactive: false }).addTo(gRes);
   profile(res[wi]);
   const pc = g => Math.round(res.filter(r => r.grade === g).length / res.length * 100);
-  const tooHigh = pts.some(p => p.alt - w.ground(p.lat, p.lng) > 120.5);
+  const turns = res.filter(r => r.turn).length, tooHigh = pts.some(p => p.alt - w.ground(p.lat, p.lng) > 120.5);
+  resNote = `${pc(2)}% good · ${pc(1)}% weak · ${pc(0)}% lost`; refreshSummary();
   return `<div class="sum"><b style="color:${COL[2]}">${pc(2)}% good</b> <b style="color:${COL[1]}">${pc(1)}% weak</b> <b style="color:${COL[0]}">${pc(0)}% lost</b></div>`
     + `<div>Worst point: ${Math.round(res[wi].d)} m away, ${res[wi].margin.toFixed(0)} dB margin (${res[wi].link})` + (res[wi].depth > 0 ? `, ${Math.round(res[wi].depth)} m of trees` : '') + (res[wi].v > 0 ? ', terrain or building in the way' : '') + '.</div>'
-    + (tooHigh ? '<div class="warn">Part of this path is more than 120 m above the ground.</div>' : '');
+    + (turns ? `<div class="warn">${Math.round(turns / res.length * 100)}% of the line is striped: turn back there (under 3 dB or line of sight lost).</div>` : '')
+    + (tooHigh ? '<div class="warn">Part of this line is more than 120 m above the ground.</div>' : '');
 }
 
 function profile(r) {
@@ -1225,91 +1556,209 @@ function profile(r) {
 }
 
 async function run(fn) {
-  if (busy) return; busy = true; $('check').disabled = $('find').disabled = true;
+  if (busy) return; busy = true; $('check').disabled = $('find').disabled = $('cmp').disabled = true;
   try { await fn(); }
   catch (e) { status(e.message); }
-  busy = false; $('check').disabled = $('find').disabled = false;
+  busy = false; $('check').disabled = $('find').disabled = $('cmp').disabled = false;
 }
 
 $('check').onclick = () => run(async () => {
-  if (!path.length || !pilot) return status('Add at least one path point and set where you stand.');
+  if (!path.length || !pilot) return status('Add at least one line point and set where you stand.');
+  if (!remoteOk()) return;
   const w = await loadWorld(); clearResults();
   $('results').innerHTML = paint(w); status(sourceNote());
 });
 
 $('find').onclick = () => run(async () => {
-  if (!path.length) return status('Draw the flight path first.');
+  if (!path.length) return status('Draw the flight line first.');
+  if (!remoteOk()) return;
   const saved = pilot; pilot = null;
   let w; try { w = await loadWorld(); } finally { pilot = saved; }
   clearResults(); pilot = saved;
   const R = num('radius', 500), opt = options(), L_ = links();
   const c = { lat: path.reduce((s, p) => s + p.lat, 0) / path.length, lng: path.reduce((s, p) => s + p.lng, 0) / path.length };
-  /* search around every part of the path */
   const along = samples(w, 25, 60);
   const gap = Math.max(25, R / 12), dLat = gap / 111320, dLng = gap / (111320 * Math.cos(c.lat * Math.PI / 180));
+  const okSpot = p => (!$('roads').checked || !w.osmOk || w.nearRoad(p.lat, p.lng)) && !(w.cover(p.lat, p.lng).bld > 0);
   const b = bounds(), cands = [];
   for (let lat = b.s; lat <= b.n; lat += dLat) for (let lng = b.w; lng <= b.e; lng += dLng) {
     const p = { lat, lng };
     if (!along.some(a => M.dist(a, p) <= R)) continue;
-    if ($('roads').checked && w.osmOk && !w.nearRoad(lat, lng)) continue;
-    if (w.cover(lat, lng).bld > 0) continue;
+    if (!okSpot(p)) continue;
     cands.push(p);
   }
-  if (!cands.length) return status('No standing spots found. Untick "near a road or track" or widen the radius.');
+  if (!cands.length) return status('No standing spots found. Untick "Only near paths" or widen the radius.');
   const stride = Math.max(1, Math.ceil(cands.length / 700));
   const use = cands.filter((_, i) => i % stride === 0), coarse = samples(w, 40, 40), scored = [];
-  /* take-off height reference needs a fixed home, so recompute per candidate */
-  const forHome = (pts, p) => $('ref').value === 'agl' ? pts : pts.map(s => ({ ...s, alt: w.ground(p.lat, p.lng) + s.h }));
   for (let i = 0; i < use.length; i++) {
-    scored.push({ p: use[i], s: M.scoreSpot(w, L_, use[i], forHome(coarse, use[i]), opt) });
+    scored.push({ p: use[i], s: M.scoreSpot(w, L_, use[i], forHome(w, coarse, use[i]), opt) });
     if (i % 25 === 0) { status(`Testing spot ${i + 1} of ${use.length}...`); await new Promise(r => setTimeout(r)); }
   }
   scored.sort((a, b) => b.s.score - a.s.score);
-  const fine = samples(w, 15, 200);
-  const short = scored.slice(0, 20).map(o => ({ p: o.p, s: M.scoreSpot(w, L_, o.p, forHome(fine, o.p), opt) })).sort((a, b) => b.s.score - a.s.score);
+  /* heat map of the coarse scores */
+  const rad = gap * Math.sqrt(stride) * .6;
+  scored.forEach(o => { const f = Math.max(0, Math.min(1, o.s.green + o.s.yellow * .5)); L.circle(o.p, { radius: rad, stroke: false, fillColor: `hsl(${Math.round(f * 120)},75%,48%)`, fillOpacity: .38, interactive: false }).addTo(gHeat); });
+  const fine = samples(w, 15, 200), top = scored.slice(0, 20).map(o => o.p);
+  /* refine around the best five */
+  scored.slice(0, 5).forEach(o => { for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = gap * .5; const p = { lat: o.p.lat + Math.cos(a) * r / 111320, lng: o.p.lng + Math.sin(a) * r / (111320 * Math.cos(o.p.lat * Math.PI / 180)) }; if (okSpot(p)) top.push(p); } });
+  const short = top.map(p => ({ p, s: M.scoreSpot(w, L_, p, forHome(w, fine, p), opt) })).sort((a, b) => b.s.score - a.s.score);
   spots = [];
   for (const o of short) { if (spots.every(q => M.dist(q.p, o.p) > 80)) spots.push(o); if (spots.length === 3) break; }
-  spots.forEach((o, i) => L.marker(o.p, { icon: L.divIcon({ className: 'spot', html: 'ABC'[i], iconSize: [30, 30] }) }).addTo(gSpots).on('click', () => pick(i)));
+  spots.forEach((o, i) => o.label = 'ABC'[i]);
+  spots.forEach((o, i) => L.marker(o.p, { icon: L.divIcon({ className: 'spot', html: o.label, iconSize: [30, 30] }) }).addTo(gSpots).on('click', () => pick(i)));
+  pick(0); status(sourceNote());
+});
+
+$('cmp').onclick = () => run(async () => {
+  if (!path.length) return status('Draw the flight line first.');
+  if (!testSpots.length) return status('Tap "Add test spots", then tap the map to drop the spots you want to compare.');
+  if (!remoteOk()) return;
+  const w = await loadWorld(); clearResults();
+  const opt = options(), L_ = links(), fine = samples(w, 15, 200);
+  spots = testSpots.map((p, i) => ({ p, label: 'T' + (i + 1), s: M.scoreSpot(w, L_, p, forHome(w, fine, p), opt) })).sort((x, y) => y.s.score - x.s.score);
   pick(0); status(sourceNote());
 });
 
 function pick(i) {
   pilot = L.latLng(spots[i].p.lat, spots[i].p.lng); draw();
   const detail = paint(world);
-  $('results').innerHTML = spots.map((o, k) => `<div class="row card ${k === i ? 'on' : ''}" data-i="${k}"><b>${'ABC'[k]}</b><span>${Math.round(o.s.green * 100)}% good, ${Math.round(o.s.yellow * 100)}% weak, ${Math.round(o.s.red * 100)}% lost</span>`
+  $('results').innerHTML = spots.map((o, k) => `<div class="spotc ${k === i ? 'on' : ''}" data-i="${k}"><b>${o.label}</b><span>${Math.round(o.s.green * 100)}% good, ${Math.round(o.s.yellow * 100)}% weak, ${Math.round(o.s.red * 100)}% lost</span>`
     + `<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${o.p.lat.toFixed(6)},${o.p.lng.toFixed(6)}">Go</a></div>`).join('') + detail;
-  $('results').querySelectorAll('.card').forEach(el => el.onclick = e => { if (e.target.tagName !== 'A') pick(+el.dataset.i); });
+  $('results').querySelectorAll('.spotc').forEach(el => el.onclick = e => { if (e.target.tagName !== 'A') pick(+el.dataset.i); });
 }
 
-/* ---------- import / export ---------- */
+/* ---------- import / export / share ---------- */
 $('import').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  const x = new DOMParser().parseFromString(await f.text(), 'text/xml'), alt = num('alt', 30);
-  let pts = [...x.getElementsByTagName('trkpt'), ...x.getElementsByTagName('rtept')].map(p => ({ lat: +p.getAttribute('lat'), lng: +p.getAttribute('lon'), alt }));
+  const x = new DOMParser().parseFromString(await f.text(), 'text/xml'), alt = num('alt', 15);
+  const mine = /FPV Path Planner/.test((x.documentElement.getAttribute('creator') || ''));
+  let pts = [...x.getElementsByTagName('trkpt'), ...x.getElementsByTagName('rtept')].map(p => {
+    const el = p.getElementsByTagName('ele')[0], ev = el ? parseFloat(el.textContent) : NaN;
+    return { lat: +p.getAttribute('lat'), lng: +p.getAttribute('lon'), alt: mine && ev > 0 ? ev : alt };
+  });
   if (!pts.length) {
     const c = x.querySelector('LineString coordinates');
     if (c) pts = c.textContent.trim().split(/\s+/).map(s => { const [lng, lat, a] = s.split(',').map(Number); return { lat, lng, alt: a > 0 ? a : alt }; });
   }
   pts = pts.filter(p => isFinite(p.lat) && isFinite(p.lng));
-  if (!pts.length) return status('No path found in that file.');
+  if (!pts.length) return status('No line found in that file.');
   const step = Math.ceil(pts.length / 100);
   path = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
-  clearResults(); draw(); map.fitBounds(path.map(p => [p.lat, p.lng])); status(`Imported ${path.length} points.`);
+  const wp = x.getElementsByTagName('wpt')[0]; if (mine && wp) pilot = L.latLng(+wp.getAttribute('lat'), +wp.getAttribute('lon'));
+  clearResults(); renderPts(); draw(); fit(); if (mode === 'path') setMode('path'); status(`Imported ${path.length} points.`);
 };
 $('export').onclick = () => {
   if (!path.length) return status('Nothing to export.');
   const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>'
-    + `<Placemark><name>FPV path</name><LineString><altitudeMode>relativeToGround</altitudeMode><coordinates>${path.map(p => `${p.lng},${p.lat},${p.alt}`).join(' ')}</coordinates></LineString></Placemark>`
+    + `<Placemark><name>FPV line</name><LineString><altitudeMode>relativeToGround</altitudeMode><coordinates>${path.map(p => `${p.lng},${p.lat},${p.alt}`).join(' ')}</coordinates></LineString></Placemark>`
     + (pilot ? `<Placemark><name>Pilot</name><Point><coordinates>${pilot.lng},${pilot.lat},0</coordinates></Point></Placemark>` : '') + '</Document></kml>';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' })); a.download = 'fpv-path.kml'; a.click();
+  save(new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' }), 'fpv-line.kml');
 };
-$('toggle').onclick = () => { document.body.classList.toggle('min'); setTimeout(() => map.invalidateSize(), 50); };
+$('share').onclick = async () => {
+  if (!path.length) return status('Nothing to share yet. Draw a flight line first.');
+  const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="FPV Path Planner" xmlns="http://www.topografix.com/GPX/1/1">'
+    + (pilot ? `<wpt lat="${pilot.lat}" lon="${pilot.lng}"><name>Pilot</name></wpt>` : '')
+    + `<trk><name>FPV line</name><trkseg>${path.map(p => `<trkpt lat="${p.lat}" lon="${p.lng}"><ele>${p.alt}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
+  const file = new File([gpx], 'fpv-plan.gpx', { type: 'application/gpx+xml' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'FPV plan' }); } catch (e) { if (e.name === 'AbortError') return; }
+  save(file, 'fpv-plan.gpx');
+};
+function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
 
+/* ---------- sun and shadows ---------- */
+const tzs = ['Australia/Melbourne', 'Australia/Sydney', 'Australia/Hobart', 'Australia/Adelaide', 'Australia/Brisbane', 'Australia/Perth', 'UTC'];
+const devTz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return 'UTC'; } })();
+if (!tzs.includes(devTz)) tzs.unshift(devTz);
+tzs.forEach(z => $('sTz').add(new Option(z === devTz ? z + ' (this device)' : z, z)));
+$('sTz').value = tzs.includes('Australia/Melbourne') ? 'Australia/Melbourne' : devTz;
+function tzOffset(tz, ms) {
+  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)).forEach(x => p[x.type] = x.value);
+  return (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000) / 60000;
+}
+function zonedToUtc(y, mo, d, h, mi, tz) { let t = Date.UTC(y, mo - 1, d, h, mi); for (let i = 0; i < 2; i++) t = Date.UTC(y, mo - 1, d, h, mi) - tzOffset(tz, t) * 60000; return t; }
+const pad2 = n => String(n).padStart(2, '0');
+(function () {
+  const now = new Date(), z = $('sTz').value, p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now).forEach(x => p[x.type] = x.value);
+  $('sDate').value = `${p.year}-${p.month}-${p.day}`; $('sTime').value = `${p.hour}:${p.minute}`; $('sSlide').value = +p.hour * 60 + +p.minute;
+})();
+const sunMs = () => { const [y, m, d] = $('sDate').value.split('-').map(Number), [h, mi] = $('sTime').value.split(':').map(Number); return zonedToUtc(y, m, d, h, mi, $('sTz').value); };
+const gcache = new Map();
+async function groundFor(b) {
+  const key = [b.s, b.w, b.n, b.e].map(v => v.toFixed(3)).join();
+  if (gcache.has(key)) return gcache.get(key);
+  let g = null; try { g = await loadTerrarium(b); } catch (e) {}
+  gcache.set(key, g); if (gcache.size > 4) gcache.delete(gcache.keys().next().value); return g;
+}
+const padB = (b, m) => ({ s: b.s - m / 111320, n: b.n + m / 111320, w: b.w - m / (111320 * Math.cos(b.s * Math.PI / 180)), e: b.e + m / (111320 * Math.cos(b.s * Math.PI / 180)) });
+let sunTok = 0, sunLayer = null, sunTimer = 0;
+const sunState = (g, lat, lng, ms) => { const sp = M.sunPos(new Date(ms), lat, lng); return sp.alt <= 0 ? 0 : g && M.shadowed(g, lat, lng, sp, 30, 3000) ? 1 : 2; };
+function sunOverlayOff() { if (sunLayer) { map.removeLayer(sunLayer); sunLayer = null; } }
+function sunUpdate() {
+  clearTimeout(sunTimer); sunTimer = setTimeout(sunRun, 120);
+}
+async function sunRun() {
+  if (!$('sunPanel').classList.contains('show')) return;
+  const tok = ++sunTok, c = map.getCenter(), ms = sunMs(), sp = M.sunPos(new Date(ms), c.lat, c.lng);
+  const cb = { s: c.lat, n: c.lat, w: c.lng, e: c.lng }, g = await groundFor(padB(cb, 4000));
+  if (tok !== sunTok) return;
+  const st = sunState(g, c.lat, c.lng, ms);
+  $('sState').textContent = st === 0 ? 'Sun below the horizon' : st === 1 ? 'In shadow' : 'Direct sun';
+  $('sAz').textContent = `Azimuth ${Math.round(sp.az)}° · Sun elevation ${sp.alt.toFixed(1)}°` + (g ? '' : ' · not enough terrain data');
+  /* map overlay */
+  const vb = map.getBounds(), view = { s: vb.getSouth(), n: vb.getNorth(), w: vb.getWest(), e: vb.getEast() };
+  const spanM = Math.max((view.n - view.s) * 111320, (view.e - view.w) * 111320 * Math.cos(c.lat * Math.PI / 180));
+  if ($('sOn').checked && spanM <= 8000) {
+    const vg = await groundFor(padB(view, 1500)); if (tok !== sunTok) return;
+    const N = 120, cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d'), im = cx.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const lat = view.n - (y + .5) / N * (view.n - view.s), lng = view.w + (x + .5) / N * (view.e - view.w), s = sunState(vg, lat, lng, ms), i = (y * N + x) * 4;
+      const col = s === 0 ? [91, 141, 214, 110] : s === 1 ? [124, 106, 214, 125] : [255, 200, 87, 45];
+      im.data[i] = col[0]; im.data[i + 1] = col[1]; im.data[i + 2] = col[2]; im.data[i + 3] = vg || s === 0 ? col[3] : 0;
+    }
+    cx.putImageData(im, 0, 0);
+    sunOverlayOff();
+    if (!map.getPane('shadow')) { map.createPane('shadow'); map.getPane('shadow').style.zIndex = 250; map.getPane('shadow').style.pointerEvents = 'none'; }
+    sunLayer = L.imageOverlay(cv.toDataURL(), [[view.s, view.w], [view.n, view.e]], { pane: 'shadow', interactive: false }).addTo(map);
+    $('sNote').textContent = 'Shadows come from terrain only, at ground level (trees and buildings are not included). The charts follow the map centre.';
+  } else { sunOverlayOff(); $('sNote').textContent = $('sOn').checked ? 'Zoom in (view under 8 km across) to see shadows on the map.' : 'Shadows on the map are switched off.'; }
+  sunChart(g, c, tok);
+}
+let sunTab = 'day';
+['Day', 'Week', 'Year'].forEach(n => $('s' + n).onclick = () => { sunTab = n.toLowerCase(); ['Day', 'Week', 'Year'].forEach(k => $('s' + k).classList.toggle('on', k === n)); sunUpdate(); });
+const hm = h => { const t = Math.round(h * 60); return `${Math.floor(t / 60)}h${pad2(t % 60)}`; };
+function sunChart(g, c, tok) {
+  const [y, mo, d] = $('sDate').value.split('-').map(Number), tz = $('sTz').value;
+  const sunHours = (Y, Mo, D, stepMin) => { let n = 0; for (let t = 0; t < 1440; t += stepMin) if (sunState(g, c.lat, c.lng, zonedToUtc(Y, Mo, D, Math.floor(t / 60), t % 60, tz)) === 2) n++; return n * stepMin / 60; };
+  const col = ['#5b8dd6', '#7c6ad6', '#ffc857'];
+  if (sunTab === 'day') {
+    const segs = []; for (let k = 0; k < 144; k++) { const s = sunState(g, c.lat, c.lng, zonedToUtc(y, mo, d, Math.floor(k / 6), (k % 6) * 10, tz)); if (segs.length && segs[segs.length - 1][0] === s) segs[segs.length - 1][1]++; else segs.push([s, 1]); }
+    $('sChart').innerHTML = `<div class="tl">${segs.map(([s, n]) => `<i style="width:${n / 144 * 100}%;background:${col[s]}"></i>`).join('')}</div><div class="tlab"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>`;
+    $('sSum').textContent = hm(segs.reduce((a, [s, n]) => a + (s === 2 ? n : 0), 0) / 6) + ' of direct sun';
+  } else if (sunTab === 'week') {
+    const bars = []; for (let k = 0; k < 7; k++) { const t = new Date(Date.UTC(y, mo - 1, d + k)); bars.push([['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][t.getUTCDay()], sunHours(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), 20)]); }
+    $('sChart').innerHTML = `<div class="bars">${bars.map(([l, h]) => `<div>${h.toFixed(1)}<i style="height:${h / 16 * 100}%"></i>${l}</div>`).join('')}</div>`;
+    $('sSum').textContent = 'Average ' + hm(bars.reduce((a, b) => a + b[1], 0) / 7) + ' of direct sun a day';
+  } else {
+    const bars = []; for (let k = 1; k <= 12; k++) bars.push(['JFMAMJJASOND'[k - 1], sunHours(y, k, 15, 30)]);
+    $('sChart').innerHTML = `<div class="bars">${bars.map(([l, h]) => `<div>${Math.round(h)}<i style="height:${h / 16 * 100}%"></i>${l}</div>`).join('')}</div>`;
+    $('sSum').textContent = 'Hours of direct sun on the 15th of each month';
+  }
+}
+$('sSlide').oninput = () => { const v = +$('sSlide').value; $('sTime').value = `${pad2(Math.floor(v / 60))}:${pad2(v % 60)}`; sunUpdate(); };
+$('sTime').onchange = () => { const [h, m] = $('sTime').value.split(':').map(Number); $('sSlide').value = h * 60 + m; sunUpdate(); };
+$('sDate').onchange = $('sTz').onchange = $('sOn').onchange = sunUpdate;
+map.on('moveend', () => { if ($('sunPanel').classList.contains('show')) sunUpdate(); });
+
+/* ---------- start-up ---------- */
 const gear = store.get('gear', null);
-if (gear) { $('aircraft').value = gear.a; $('control').value = gear.c; $('power').value = gear.p; }
+if (gear) { if (AIRCRAFT[gear.a]) $('aircraft').value = gear.a; if (gear.c !== undefined && (gear.c === '' || CONTROL[gear.c])) $('control').value = gear.c; if (gear.p) $('power').value = gear.p; if (gear.r) $('radio').value = gear.r; }
+theme(!!store.get('light', false));
 const plan = store.get('plan', null);
-if (plan && plan.path && plan.path.length) { path = plan.path; pilot = plan.pilot; map.fitBounds(path.map(p => [p.lat, p.lng]), { maxZoom: 16 }); }
-syncUI(); setMode('path'); draw();
+if (plan && plan.path && plan.path.length) { path = plan.path; pilot = plan.pilot; testSpots = plan.tests || []; }
+syncUI(); draw(); renderPts();
+if (!path.length) setMode('path'); else fit();
+base(true); $('radius').oninput();
 let tilesOk = false;
 sat.on('tileload', () => { tilesOk = true; });
 sat.on('tileerror', () => { if (!tilesOk) status('Map tiles are blocked or you are offline. Open the web (https) version in Chrome.'); });
