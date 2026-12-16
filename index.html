@@ -1463,7 +1463,7 @@ function rasterise(b, els) {
         bld.fillStyle = `rgb(${Math.max(1, Math.round(h))},0,0)`; bld.beginPath(); trace(bld, g); bld.fill();
       } else if (t.natural === 'tree_row') {
         tree.lineWidth = 8 / res; tree.strokeStyle = `rgb(${canopy},0,0)`; tree.beginPath(); trace(tree, g); tree.stroke();
-      } else { tree.fillStyle = `rgb(${canopy},0,0)`; tree.beginPath(); trace(tree, g); tree.fill(); }
+      } else if (t.natural === 'wood' || t.landuse === 'forest') { tree.fillStyle = `rgb(${canopy},0,0)`; tree.beginPath(); trace(tree, g); tree.fill(); }
     }
   }
   const T = tree.getImageData(0, 0, W, H).data, B = bld.getImageData(0, 0, W, H).data, R = road.getImageData(0, 0, W, H).data;
