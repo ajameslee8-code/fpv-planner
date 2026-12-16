@@ -678,6 +678,7 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 #bar{position:absolute;z-index:1100;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px}
 .tb{flex:1;max-width:70px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(18,22,26,.93);border-color:#2f3740;color:#fff}
 .tb svg{width:24px;height:24px}.tb.or{color:var(--or)}.tb.on{border-color:var(--or);color:var(--or)}
+#drawBar{position:absolute;z-index:1150;top:70px;left:10px;right:10px;display:none;gap:8px;align-items:center;background:var(--or);color:#fff;padding:8px 10px;border-radius:16px;font-weight:700}#drawBar.show{display:flex}#drawBar span{flex:1}#drawBar button{background:#fff;color:#111;border:0;padding:9px 12px;font-weight:700}
 #searchRow{position:absolute;z-index:1100;top:70px;left:10px;right:10px;display:none;gap:8px;background:var(--sheet);padding:8px;border-radius:16px;border:1px solid var(--line)}
 #searchRow.show{display:flex}#searchRow input{flex:1}
 #sheet,.panel{position:absolute;z-index:1200;left:8px;right:8px;bottom:8px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.45)}
@@ -752,6 +753,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 </div>
 <div id="searchRow"><input type="text" id="q" placeholder="Place in Victoria, or lat, lng"><button id="go" class="pri">Go</button></div>
 
+<div id="drawBar"><span id="drawTxt">Tap the map to drop points</span><button id="dbUndo">Undo</button><button id="dbDone">Finish line</button></div>
 <div id="layersPanel">
 <div class="cap" style="margin-top:0">Base map</div>
 <div class="seg"><button id="baseSat" class="on">Satellite</button><button id="baseTopo">Topographic</button></div>
@@ -769,16 +771,20 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div id="sbody">
 <div class="seg tabs"><button id="tabBest" class="on">Best spot</button><button id="tabCov">Coverage from a point</button></div>
 <div class="card">
-<div class="mainrow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-8 8-8s4 6 8 0"/></svg></div><div><h3 id="sumTitle">Draw your flight line</h3><div id="sumText" class="muted">Tap Start line, then tap the map</div></div></div>
+<div class="mainrow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-8 8-8s4 6 8 0"/></svg></div><div><h3 id="sumTitle">Draw your flight line</h3><div id="sumText" class="muted">Tap Drop points on the map (section 1 below)</div></div></div>
 <div class="btns"><button id="settingsBtn" class="sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button><button id="find" class="pri bestOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Find best spot</button><button id="check" class="pri covOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Check my spot</button></div>
-<div id="status">Tap Start line, then tap the map to draw your flight line.</div>
+<div id="status">Tap Drop points on the map in section 1, then tap the map to place each point.</div>
 </div>
 <div id="results"></div><canvas id="profile"></canvas>
 <div class="card info" id="infoCard"><div><span>Terrain</span><b id="iTerrain">5 m / 30 m</b></div><div><span>Trees</span><b id="iTrees">mapped woods</b></div><div><span>Offline</span><b>none</b></div><a class="lnk" id="iData">Data</a></div>
 
+<section><h4><b class="num">0</b>Location</h4>
+<div class="row"><button id="locate2" class="sec grow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Go to my location</button></div>
+<div class="row"><input type="text" id="q2" class="grow" placeholder="Search a place, e.g. Arthurs Seat"><button id="go2" class="pri">Go</button></div>
+</section>
 <section><h4><b class="num">1</b>Flight line<em id="lineInfo"></em></h4>
-<div class="muted">Draw on the map the route you want to film</div>
-<div class="row"><button id="mPath" class="sec grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Start line</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
+<div class="card" style="margin-top:0"><b>How to draw your flight line</b><ol style="margin:6px 0 0;padding-left:20px" class="muted"><li>Move the map to where you want to fly.</li><li>Tap <b>Drop points on the map</b>. The panel drops down out of the way.</li><li>Tap the map once for each corner of your route, in order.</li><li>Tap <b>Finish line</b> at the top.</li></ol></div>
+<div class="row"><button id="mPath" class="pri grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Drop points on the map</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
 <div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
 <div class="row"><a id="example">Try the Arthurs Seat example</a></div>
 <details><summary>Edit the height of each point</summary><div id="pts"></div></details>
@@ -793,7 +799,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div id="spec" class="muted small"></div>
 <p class="muted">The km value is the clear line-of-sight range used as a reference. Tune it to what you see in the field.</p>
 <details id="more"><summary>More options</summary>
-<div class="row"><label class="grow">DJI radio mode<select id="radio" style="width:100%"><option value="fcc">FCC</option><option value="ce">CE</option></select></label>
+<div class="row"><label class="grow">DJI radio mode<select id="radio" style="width:100%"><option value="fcc" selected>FCC (default, Australia)</option><option value="ce">CE</option></select></label>
 <label class="grow">Interference<select id="env" style="width:100%"><option value="rural">Rural / coast</option><option value="suburban" selected>Suburban</option><option value="urban">Urban</option></select></label></div>
 <div class="row"><label class="grow">Heights measured from<select id="ref" style="width:100%"><option value="agl">Ground below drone</option><option value="home">Take-off point</option></select></label>
 <label class="grow">Tree height (m)<input type="number" id="canopy" value="12" min="2" max="80" style="width:100%"></label></div>
@@ -1056,7 +1062,7 @@ const store = {
 
 let path = [], pilot = null, mode = 'none', world = null, worldKey = '', lidar = [], spots = [], testSpots = [], busy = false, resNote = '';
 
-const map = L.map('map', { zoomControl: false, tapHold: true }).setView([-38.22, 145.04], 13);
+const map = L.map('map', { zoomControl: false, tapHold: true }).setView([-37.8136, 144.9631], 14);
 L.control.zoom({ position: 'topright' }).addTo(map);
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri' }).addTo(map);
 const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Topo &copy; Esri' });
@@ -1115,8 +1121,8 @@ function setMode(m) {
   mode = mode === m ? 'none' : m;
   $('mPath').classList.toggle('on', mode === 'path'); $('mPilot').classList.toggle('on', mode === 'pilot'); $('mTest').classList.toggle('on', mode === 'test');
   $('map').classList.toggle('pick', mode !== 'none');
-  $('mPath').lastChild.textContent = mode === 'path' ? 'Finish line' : path.length ? 'Continue line' : 'Start line';
-  if (mode === 'path') status('Tap the map to add points. Enter or Finish line stops.');
+  drawBar();
+  if (mode === 'path') { $('sheet').classList.add('min'); $('sheet').style.height = ''; status('Tap the map to drop points. Press Finish line when done.'); } else if (innerWidth < 900) { $('sheet').classList.remove('min'); }
   if (mode === 'pilot') status('Tap the map where you will stand.');
   if (mode === 'test') status('Tap the map to drop test spots. Tap a spot to check it, or press Compare my test spots.');
 }
@@ -1124,14 +1130,20 @@ $('mPath').onclick = () => setMode('path'); $('mPilot').onclick = () => setMode(
 
 function clearResults() { gRes.clearLayers(); gSpots.clearLayers(); gHeat.clearLayers(); spots = []; resNote = ''; $('results').innerHTML = ''; $('profile').style.display = 'none'; }
 
+function drawBar() {
+  $('drawBar').classList.toggle('show', mode === 'path'); $('drawTxt').textContent = path.length ? `${path.length} point${path.length > 1 ? 's' : ''} \u00b7 tap the map to add more` : 'Tap the map to drop your first point';
+  $('mPath').lastChild.textContent = mode === 'path' ? 'Finish line' : path.length ? 'Add more points' : 'Drop points on the map';
+}
+$('dbDone').onclick = () => { if (mode === 'path') setMode('path'); };
+$('dbUndo').onclick = () => { path.pop(); clearResults(); renderPts(); draw(); };
 function pathLen() { let t = 0; for (let i = 1; i < path.length; i++) t += M.dist(path[i - 1], path[i]); return t; }
 function refreshSummary() {
   const n = path.length, alt = n ? Math.round(path.reduce((s, p) => s + p.alt, 0) / n) : num('alt', 15);
   $('sumTitle').textContent = n > 1 ? 'Flight line ready' : n === 1 ? 'Add more points' : 'Draw your flight line';
-  $('sumText').textContent = resNote || (n ? `${n} point${n > 1 ? 's' : ''} · ${fmtDist(pathLen())} · drone at ${alt} m` : 'Tap Start line, then tap the map');
+  $('sumText').textContent = resNote || (n ? `${n} point${n > 1 ? 's' : ''} · ${fmtDist(pathLen())} · drone at ${alt} m` : 'Tap Drop points on the map (section 1 below)');
   $('lineInfo').textContent = n ? `${fmtDist(pathLen())}` : '';
   $('lgG').textContent = num('safety', 6) + ' dB'; $('lgY').textContent = '0 to ' + num('safety', 6) + ' dB';
-  $('mPath').lastChild.textContent = mode === 'path' ? 'Finish line' : n ? 'Continue line' : 'Start line';
+  drawBar();
 }
 
 function draw() {
@@ -1238,8 +1250,12 @@ map.on('locationfound', e => {
   else status('You are here (accuracy about ' + Math.round(e.accuracy || 0) + ' m).');
 });
 map.on('locationerror', e => status('Could not get your location: ' + (e.code === 1 ? 'permission denied. In Chrome tap the padlock next to the address, then Permissions, then allow Location.' : e.message)));
-$('go').onclick = async () => {
-  const q = $('q').value.trim(); if (!q) return;
+$('go').onclick = () => searchPlace($('q').value);
+$('go2').onclick = () => searchPlace($('q2').value);
+$('q2').onkeydown = e => { if (e.key === 'Enter') $('go2').click(); };
+$('locate2').onclick = () => $('locate').click();
+async function searchPlace(q) {
+  q = q.trim(); if (!q) return;
   const ll = q.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
   if (ll) return map.setView([+ll[1], +ll[2]], 15);
   try {
@@ -1247,7 +1263,7 @@ $('go').onclick = async () => {
     if (!r.features.length) return status('No match in Victoria.');
     const c = r.features[0].geometry.coordinates; map.setView([c[1], c[0]], 15); $('searchRow').classList.remove('show');
   } catch (e) { status('Search unavailable. Paste "lat, lng" instead.'); }
-};
+}
 $('q').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
 
 /* ---------- radio settings ---------- */
@@ -1752,12 +1768,12 @@ map.on('moveend', () => { if ($('sunPanel').classList.contains('show')) sunUpdat
 
 /* ---------- start-up ---------- */
 const gear = store.get('gear', null);
-if (gear) { if (AIRCRAFT[gear.a]) $('aircraft').value = gear.a; if (gear.c !== undefined && (gear.c === '' || CONTROL[gear.c])) $('control').value = gear.c; if (gear.p) $('power').value = gear.p; if (gear.r) $('radio').value = gear.r; }
+if (gear) { if (AIRCRAFT[gear.a]) $('aircraft').value = gear.a; if (gear.c !== undefined && (gear.c === '' || CONTROL[gear.c])) $('control').value = gear.c; if (gear.p) $('power').value = gear.p;  }
 theme(!!store.get('light', false));
 const plan = store.get('plan', null);
 if (plan && plan.path && plan.path.length) { path = plan.path; pilot = plan.pilot; testSpots = plan.tests || []; }
 syncUI(); draw(); renderPts();
-if (!path.length) setMode('path'); else fit();
+if (path.length) fit();
 base(true); $('radius').oninput();
 let tilesOk = false;
 sat.on('tileload', () => { tilesOk = true; });
