@@ -788,7 +788,8 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
 <div class="row"><a id="example">Try the Arthurs Seat example</a></div>
 <div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="500"> m</span></div>
-<input type="range" id="altR" min="1" max="120" value="15">
+<input type="range" id="altR" min="1" max="500" value="15">
+<div id="altWarn" class="warn" style="display:none"></div>
 <details><summary>Edit the height of each point</summary><div id="pts"></div></details>
 </section>
 
@@ -1137,7 +1138,9 @@ function drawBar() {
 $('dbDone').onclick = () => { if (mode === 'path') setMode('path'); };
 $('dbUndo').onclick = () => { path.pop(); clearResults(); renderPts(); draw(); };
 function pathLen() { let t = 0; for (let i = 1; i < path.length; i++) t += M.dist(path[i - 1], path[i]); return t; }
+function altWarn() { const hi = Math.max(num('alt', 0), ...path.map(p => p.alt)); const w = $('altWarn'); w.style.display = hi > 120 ? '' : 'none'; if (hi > 120) w.textContent = `Warning: ${Math.round(hi)} m is above the standard 120 m (400 ft) limit. Check CASA rules and approvals before flying this high.`; }
 function refreshSummary() {
+  altWarn();
   const n = path.length, alt = n ? Math.round(path.reduce((s, p) => s + p.alt, 0) / n) : num('alt', 15);
   $('sumTitle').textContent = n > 1 ? 'Flight line ready' : n === 1 ? 'Add more points' : 'Draw your flight line';
   $('sumText').textContent = resNote || (n ? `${n} point${n > 1 ? 's' : ''} · ${fmtDist(pathLen())} · drone at ${alt} m` : 'Tap Drop points on the map (section 1 below)');
@@ -1156,7 +1159,7 @@ function draw() {
   });
   if (pilot) {
     const m = L.marker([pilot.lat, pilot.lng], { draggable: true, icon: L.divIcon({ className: 'me', html: 'YOU', iconSize: [40, 24] }) }).addTo(gPilot);
-    m.on('dragend', () => { pilot = m.getLatLng(); clearResults(); draw(); });
+    m.on('dragend', () => { pilot = m.getLatLng(); clearResults(); draw(); if (path.length && !busy) $('check').click(); });
   }
   gTest.clearLayers();
   testSpots.forEach((p, i) => {
@@ -1221,7 +1224,7 @@ document.addEventListener('keydown', e => {
 /* altitude: slider and box change every point */
 function setAlt(v, fromRange) {
   v = Math.max(1, Math.min(500, isFinite(v) ? v : 15));
-  $('alt').value = v; $('altR').value = Math.min(120, v);
+  $('alt').value = v; $('altR').value = v;
   path.forEach(p => p.alt = v); clearResults(); renderPts(); draw();
 }
 $('altR').oninput = () => setAlt(parseFloat($('altR').value)); $('alt').onchange = () => setAlt(parseFloat($('alt').value));
@@ -1413,7 +1416,7 @@ function toGeometry(raw) {
 }
 async function loadOSM(b) {
   const bb = `(${b.s},${b.w},${b.n},${b.e})`;
-  const q = `[out:json][timeout:25];(way["natural"="wood"]${bb};way["landuse"="forest"]${bb};relation["natural"="wood"]${bb};relation["landuse"="forest"]${bb};way["natural"="tree_row"]${bb};way["building"]${bb};way["highway"]${bb};);out geom;`;
+  const q = `[out:json][timeout:25];(way["natural"="wood"]${bb};way["landuse"="forest"]${bb};relation["natural"="wood"]${bb};relation["landuse"="forest"]${bb};way["natural"="tree_row"]${bb};way["building"]${bb};way["building:part"]${bb};way["highway"]${bb};);out geom;`;
   try {
     const r = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q), { signal: timeout(12000) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1447,7 +1450,7 @@ function rasterise(b, els) {
   const W = Math.ceil((b.e - b.w) * mLng / res), H = Math.ceil((b.n - b.s) * mLat / res);
   const X = lng => (lng - b.w) * mLng / res, Y = lat => (b.n - lat) * mLat / res;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); };
-  const tree = mk(), bld = mk(), road = mk();
+  const tree = mk(), bld = mk(), road = mk(); bld.globalCompositeOperation = 'lighten';
   const trace = (c, g) => { g.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](X(p.lon), Y(p.lat))); };
   const canopy = Math.round(num('canopy', 12));
   for (const el of els) {
@@ -1458,7 +1461,7 @@ function rasterise(b, els) {
       if (t.highway) {
         road.lineWidth = 2 * num('roadDist', 60) / res; road.strokeStyle = '#fff'; road.lineCap = 'round';
         road.beginPath(); trace(road, g); road.stroke();
-      } else if (t.building) {
+      } else if (t.building || t['building:part']) {
         const h = Math.min(250, parseFloat(t.height) || (parseFloat(t['building:levels']) || 2) * 3);
         bld.fillStyle = `rgb(${Math.max(1, Math.round(h))},0,0)`; bld.beginPath(); trace(bld, g); bld.fill();
       } else if (t.natural === 'tree_row') {
