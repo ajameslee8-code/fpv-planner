@@ -791,6 +791,8 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="500"> m</span></div>
 <input type="range" id="altR" min="1" max="500" value="15">
 <div id="altWarn" class="warn" style="display:none"></div>
+<label class="muted small">Heights are measured from<select id="ref" style="width:100%;margin-top:4px"><option value="agl">The ground below the drone (follows terrain)</option><option value="home">Your take-off point (YOU marker)</option><option value="amsl">Sea level (fixed height, for dives and climbs)</option></select></label>
+<div class="muted small" style="margin:6px 0">Heights change smoothly between points. For a dive or a climb, tap a numbered point on the map, or use the list below, and set a different height there.</div>
 <details><summary>Edit the height of each point</summary><div id="pts"></div></details>
 </section>
 
@@ -803,8 +805,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <details id="more"><summary>More options</summary>
 <div class="row"><label class="grow">DJI radio mode<select id="radio" style="width:100%"><option value="fcc" selected>FCC (default, Australia)</option><option value="ce">CE</option></select></label>
 <label class="grow">Interference<select id="env" style="width:100%"><option value="rural">Rural / coast</option><option value="suburban" selected>Suburban</option><option value="urban">Urban</option></select></label></div>
-<div class="row"><label class="grow">Heights measured from<select id="ref" style="width:100%"><option value="agl">Ground below drone</option><option value="home">Take-off point</option></select></label>
-<label class="grow">Tree height (m)<input type="number" id="canopy" value="12" min="2" max="80" style="width:100%"></label></div>
+<div class="row"><label class="grow">Tree height (m)<input type="number" id="canopy" value="12" min="2" max="80" style="width:100%"></label></div>
 <div class="row" id="pwrRow"><label class="grow">Control TX power<select id="power" style="width:100%"><option value="14">25 mW</option><option value="20" selected>100 mW</option><option value="24">250 mW</option><option value="27">500 mW</option><option value="30">1 W</option></select></label></div>
 <div class="row"><label class="lnk">Load LiDAR GeoTIFF<input type="file" id="tif" accept=".tif,.tiff" multiple style="display:none"></label><a id="export" style="margin-left:auto">Export KML</a></div>
 </details>
@@ -1159,6 +1160,10 @@ function draw() {
   path.forEach((p, i) => {
     const m = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: 'pt', html: i + 1, iconSize: [24, 24] }) }).addTo(gPath);
     m.bindTooltip(p.alt + ' m');
+    m.on('click', e => { L.DomEvent.stop(e); if (mode === 'path') return; const box = document.createElement('div'); box.style.color = '#111'; const rv = $('ref').value;
+      box.innerHTML = `<b>Point ${i + 1} height</b><br><input type="number" min="1" max="500" value="${p.alt}" style="width:80px;padding:6px"> m <button style="padding:6px 10px">Set</button><div style="font-size:12px;color:#555;margin-top:4px">${rv === 'agl' ? 'above the ground here' : rv === 'home' ? 'above take-off' : 'above sea level'}</div>`;
+      box.querySelector('button').onclick = () => { const v = parseFloat(box.querySelector('input').value); if (isFinite(v)) { p.alt = Math.max(1, Math.min(500, v)); map.closePopup(); clearResults(); renderPts(); draw(); } };
+      L.popup({ closeButton: false }).setLatLng([p.lat, p.lng]).setContent(box).openOn(map); });
     m.on('dragend', () => { Object.assign(path[i], { lat: m.getLatLng().lat, lng: m.getLatLng().lng }); clearResults(); draw(); });
   });
   if (pilot) {
@@ -1179,7 +1184,7 @@ function draw() {
 function renderPts() {
   const el = $('pts');
   if (!path.length) { el.innerHTML = ''; return; }
-  const ref = $('ref').value === 'agl' ? 'above the ground below the drone' : 'above take-off';
+  const rv = $('ref').value, ref = rv === 'agl' ? 'above the ground below the drone' : rv === 'home' ? 'above take-off' : 'above sea level';
   el.innerHTML = `<div class="small muted">Height of each point, metres ${ref}:</div>` + path.map((p, i) =>
     `<div class="row"><b class="pn">${i + 1}</b><input type="number" inputmode="decimal" min="1" max="500" value="${p.alt}" data-i="${i}"><span>m</span><button data-del="${i}">Remove</button></div>`).join('');
   el.querySelectorAll('input').forEach(inp => inp.onchange = () => {
@@ -1311,7 +1316,7 @@ function remoteOk() {
   }
   return true;
 }
-const forHome = (w, pts, p) => $('ref').value === 'agl' ? pts : pts.map(s => ({ ...s, alt: w.ground(p.lat, p.lng) + s.h }));
+const forHome = (w, pts, p) => $('ref').value !== 'home' ? pts : pts.map(s => ({ ...s, alt: w.ground(p.lat, p.lng) + s.h }));
 
 function links() {
   const a = AIRCRAFT[$('aircraft').value], c = $('control').value;
@@ -1533,7 +1538,7 @@ function samples(w, spacing, max) {
   const ref = $('ref').value, home = w.ground((pilot || path[0]).lat, (pilot || path[0]).lng);
   let total = 0; for (let i = 1; i < path.length; i++) total += M.dist(path[i - 1], path[i]);
   const gap = Math.max(spacing, total / max), out = [];
-  const push = (lat, lng, h) => out.push({ lat, lng, h, alt: ref === 'agl' ? w.ground(lat, lng) + h : home + h });
+  const push = (lat, lng, h) => out.push({ lat, lng, h, alt: ref === 'agl' ? w.ground(lat, lng) + h : ref === 'amsl' ? h : home + h });
   if (path.length === 1) push(path[0].lat, path[0].lng, path[0].alt);
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], b = path[i], k = Math.max(1, Math.ceil(M.dist(a, b) / gap));
