@@ -682,7 +682,7 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 #searchRow{position:absolute;z-index:1100;top:70px;left:10px;right:10px;display:none;gap:8px;background:var(--sheet);padding:8px;border-radius:16px;border:1px solid var(--line)}
 #searchRow.show{display:flex}#searchRow input{flex:1}
 #sheet,.panel{position:absolute;z-index:1200;left:8px;right:8px;bottom:8px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.45)}
-#sheet{height:58vh}#sheet.min{height:auto}#sheet.min #sbody{display:none}
+#sheet{height:58vh}#sheet.min{height:auto}@media(max-width:899px){#sheet.min #sbody{display:none}}
 .panel{display:none;max-height:80vh}.panel.show{display:flex}
 #handle{padding:10px 0 6px;touch-action:none;cursor:grab;flex:none}#handle i{display:block;width:44px;height:5px;border-radius:3px;background:#3a434f;margin:0 auto}
 #sbody,.pbody{overflow:auto;padding:4px 14px 18px;flex:1;-webkit-overflow-scrolling:touch}
@@ -699,7 +699,7 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .mainrow h3{margin:0;font-size:22px}.muted{color:var(--mu)}.small{font-size:12px}
 .btns{display:flex;gap:10px;margin-top:12px}.btns button{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700}
 button.pri{background:var(--or);border-color:var(--or);color:#fff}button.pri:disabled,button.sec:disabled{opacity:.5}
-button.on{border-color:var(--or);color:var(--or)}
+button.on{border-color:var(--or);color:var(--or)}button.pri.on{background:#c24a0e;color:#fff;border-color:#fff}
 #sheet[data-tab=best] .covOnly,#sheet[data-tab=cov] .bestOnly{display:none!important}
 #status{margin-top:10px;color:var(--mu);font-size:13px}
 #results .sum{font-size:17px;display:flex;gap:12px;margin:10px 0 6px;flex-wrap:wrap}.warn{color:#f5a524;margin-top:6px}
@@ -740,7 +740,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 .sw{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:middle}
 .cm button{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 12px}.cm a{display:block;padding:9px 12px}
 .dp p{margin:8px 0;color:var(--mu)}.dp b{color:var(--tx)}
-@media(min-width:900px){#sheet,.panel{top:8px;left:8px;right:auto;width:410px;max-height:none;height:auto!important}#handle{display:none}#bar{left:430px}#searchRow{left:430px}}
+@media(min-width:900px){#sheet,.panel{top:8px;left:8px;right:auto;width:410px;max-height:none;height:auto!important}#handle{display:none}#bar{left:430px}#searchRow{left:430px}#drawBar{left:430px}}
 </style></head><body>
 <div id="map"></div>
 <div id="bar">
@@ -1122,7 +1122,7 @@ function setMode(m) {
   $('mPath').classList.toggle('on', mode === 'path'); $('mPilot').classList.toggle('on', mode === 'pilot'); $('mTest').classList.toggle('on', mode === 'test');
   $('map').classList.toggle('pick', mode !== 'none');
   drawBar();
-  if (mode === 'path') { $('sheet').classList.add('min'); $('sheet').style.height = ''; status('Tap the map to drop points. Press Finish line when done.'); } else if (innerWidth < 900) { $('sheet').classList.remove('min'); }
+  if (mode === 'path') { if (innerWidth < 900) $('sheet').classList.add('min'); $('sheet').style.height = ''; status('Tap the map to drop points. Press Finish line when done.'); } else if (innerWidth < 900) { $('sheet').classList.remove('min'); }
   if (mode === 'pilot') status('Tap the map where you will stand.');
   if (mode === 'test') status('Tap the map to drop test spots. Tap a spot to check it, or press Compare my test spots.');
 }
