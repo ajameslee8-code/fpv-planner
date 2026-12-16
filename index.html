@@ -787,12 +787,12 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="row"><button id="mPath" class="pri grow"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Drop points on the map</button><button id="undo" title="Undo last"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></svg></button><button id="clear">Clear</button></div>
 <div class="row"><label class="lnk">Import a line (GPX or KML)<input type="file" id="import" accept=".gpx,.kml" style="display:none"></label></div>
 <div class="row"><a id="example">Try the Arthurs Seat example</a></div>
+<div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="500"> m</span></div>
+<input type="range" id="altR" min="1" max="120" value="15">
 <details><summary>Edit the height of each point</summary><div id="pts"></div></details>
 </section>
 
 <section id="sec2"><h4><b class="num">2</b>Flight and radio</h4>
-<div class="altrow"><div>Drone altitude <small>above ground</small></div><span><input type="number" id="alt" value="15" min="1" max="500"> m</span></div>
-<input type="range" id="altR" min="1" max="120" value="15">
 <div class="r2"><span id="vlabel">Video</span><select id="aircraft"></select><span class="km"><input type="number" id="vkm" step="0.5" min="0.1"><small>km</small></span></div>
 <div class="r2" id="fpv"><span>Control</span><select id="control"></select><span class="km" id="ckmWrap"><input type="number" id="ckm" step="0.5" min="0.1"><small>km</small></span></div>
 <div class="ask" id="remoteAsk" style="display:none">Which remote are you using? Choose it in the Control box.</div>
