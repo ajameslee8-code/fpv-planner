@@ -1161,8 +1161,8 @@ function draw() {
     const m = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: 'pt', html: i + 1, iconSize: [24, 24] }) }).addTo(gPath);
     m.bindTooltip(p.alt + ' m');
     m.on('click', e => { L.DomEvent.stop(e); if (mode === 'path') return; const box = document.createElement('div'); box.style.color = '#111'; const rv = $('ref').value;
-      box.innerHTML = `<b>Point ${i + 1} height</b><br><input type="number" min="1" max="500" value="${p.alt}" style="width:80px;padding:6px"> m <button style="padding:6px 10px">Set</button><div style="font-size:12px;color:#555;margin-top:4px">${rv === 'agl' ? 'above the ground here' : rv === 'home' ? 'above take-off' : 'above sea level'}</div>`;
-      box.querySelector('button').onclick = () => { const v = parseFloat(box.querySelector('input').value); if (isFinite(v)) { p.alt = Math.max(1, Math.min(500, v)); map.closePopup(); clearResults(); renderPts(); draw(); } };
+      box.innerHTML = `<b>Point ${i + 1} height</b><br><input type="number" min="0" max="500" value="${p.alt}" style="width:80px;padding:6px"> m <button style="padding:6px 10px">Set</button><div style="font-size:12px;color:#555;margin-top:4px">${rv === 'agl' ? 'above the ground here' : rv === 'home' ? 'above take-off' : 'above sea level'}</div>`;
+      box.querySelector('button').onclick = () => { const v = parseFloat(box.querySelector('input').value); if (isFinite(v)) { p.alt = Math.max(0, Math.min(500, v)); map.closePopup(); clearResults(); renderPts(); draw(); } };
       L.popup({ closeButton: false }).setLatLng([p.lat, p.lng]).setContent(box).openOn(map); });
     m.on('dragend', () => { Object.assign(path[i], { lat: m.getLatLng().lat, lng: m.getLatLng().lng }); clearResults(); draw(); });
   });
@@ -1186,10 +1186,10 @@ function renderPts() {
   if (!path.length) { el.innerHTML = ''; return; }
   const rv = $('ref').value, ref = rv === 'agl' ? 'above the ground below the drone' : rv === 'home' ? 'above take-off' : 'above sea level';
   el.innerHTML = `<div class="small muted">Height of each point, metres ${ref}:</div>` + path.map((p, i) =>
-    `<div class="row"><b class="pn">${i + 1}</b><input type="number" inputmode="decimal" min="1" max="500" value="${p.alt}" data-i="${i}"><span>m</span><button data-del="${i}">Remove</button></div>`).join('');
+    `<div class="row"><b class="pn">${i + 1}</b><input type="number" inputmode="decimal" min="0" max="500" value="${p.alt}" data-i="${i}"><span>m</span><button data-del="${i}">Remove</button></div>`).join('');
   el.querySelectorAll('input').forEach(inp => inp.onchange = () => {
     const v = parseFloat(inp.value), p = path[+inp.dataset.i];
-    p.alt = isFinite(v) ? Math.max(1, Math.min(500, v)) : 30; inp.value = p.alt; clearResults(); draw();
+    p.alt = isFinite(v) ? Math.max(0, Math.min(500, v)) : 30; inp.value = p.alt; clearResults(); draw();
   });
   el.querySelectorAll('button').forEach(b => b.onclick = () => { path.splice(+b.dataset.del, 1); clearResults(); renderPts(); draw(); });
 }
@@ -1504,13 +1504,15 @@ async function loadWorld() {
   }
   const { ga, tr, osm } = raw;
   const used = { lidar: 0, ga: 0, tr: 0, none: 0 };
-  const ground = (lat, lng) => {
+  const ground0 = (lat, lng) => {
     let v = lidar.length ? lidarAt(lat, lng) : null;
     if (v !== null) { used.lidar++; return v; }
     if (ga.status === 'fulfilled' && (v = ga.value(lat, lng)) !== null) { used.ga++; return v; }
     if (tr.status === 'fulfilled') { used.tr++; return tr.value(lat, lng); }
     used.none++; return 0;
   };
+  // the sea surface is 0 m: terrain data over water can be negative (sea floor), so never go below it
+  const ground = (lat, lng) => Math.max(0, ground0(lat, lng));
   const r = rasterise(b, osm.status === 'fulfilled' ? osm.value : []);
   world = { ground, cover: r.cover, nearRoad: r.nearRoad, used, osmOk: osm.status === 'fulfilled', gaErr: ga.status === 'rejected' ? ga.reason.message : '', hasGA: ga.status === 'fulfilled' };
   worldKey = (ga.status === 'fulfilled' && world.osmOk) ? key : '';
