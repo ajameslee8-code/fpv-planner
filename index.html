@@ -702,6 +702,11 @@ button.pri{background:var(--or);border-color:var(--or);color:#fff}button.pri:dis
 button.on{border-color:var(--or);color:var(--or)}button.pri.on{background:#c24a0e;color:#fff;border-color:#fff}
 #sheet[data-tab=best] .covOnly,#sheet[data-tab=cov] .bestOnly{display:none!important}
 #status{margin-top:10px;color:var(--mu);font-size:13px}
+#wait{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:3000;background:#0b1220;color:#fff;border:1px solid #38bdf8;border-radius:24px;padding:10px 18px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.5);align-items:center;gap:10px;max-width:90vw}
+#wait.on{display:flex}
+#wait i{width:18px;height:18px;border:3px solid #38bdf8;border-top-color:transparent;border-radius:50%;animation:spn .8s linear infinite;flex:none}
+@keyframes spn{to{transform:rotate(360deg)}}
+button.working{opacity:.6}
 #results .sum{font-size:17px;display:flex;gap:12px;margin:10px 0 6px;flex-wrap:wrap}.warn{color:#f5a524;margin-top:6px}
 .spotc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;cursor:pointer;background:var(--card)}.spotc span{flex:1}.spotc.on{border-color:var(--or)}
 a,.lnk{color:var(--or);text-decoration:none;cursor:pointer}
@@ -774,6 +779,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--mu);padding:8px 0;font-s
 <div class="card">
 <div class="mainrow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-8 8-8s4 6 8 0"/></svg></div><div><h3 id="sumTitle">Draw your flight line</h3><div id="sumText" class="muted">Tap Drop points on the map (section 1 below)</div></div></div>
 <div class="btns"><button id="settingsBtn" class="sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button><button id="find" class="pri bestOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Find best spot</button><button id="check" class="pri covOnly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Check my spot</button></div>
+<div id="wait"><i></i><span id="waitTxt">Calculating... please wait</span></div>
 <div id="status">Tap Drop points on the map in section 1, then tap the map to place each point.</div>
 </div>
 <div id="results"></div><canvas id="sigchart"></canvas><canvas id="profile"></canvas>
@@ -1075,7 +1081,7 @@ const roadsT = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services
 const hikeT = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', { maxZoom: 18, opacity: .85, attribution: 'Routes &copy; waymarkedtrails.org' });
 const gStrips = L.layerGroup().addTo(map), gHeat = L.layerGroup().addTo(map), gPath = L.layerGroup().addTo(map), gPilot = L.layerGroup().addTo(map), gRes = L.layerGroup().addTo(map), gSpots = L.layerGroup().addTo(map), gTest = L.layerGroup().addTo(map);
 
-const status = t => { $('status').textContent = t; };
+const status = t => { $('status').textContent = t; if ($('wait').classList.contains('on')) $('waitTxt').textContent = t && /\.\.\.$|^Loading|^Testing/.test(t) ? t + ' Please wait.' : 'Calculating... please wait'; };
 const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
 function fit() { const wide = innerWidth >= 900; map.fitBounds(path.map(p => [p.lat, p.lng]), { maxZoom: 16, paddingTopLeft: [wide ? 440 : 30, 80], paddingBottomRight: [30, wide ? 30 : Math.round(innerHeight * .58) + 20] }); }
 const fmtDist = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
@@ -1652,10 +1658,10 @@ function profile(r) {
 }
 
 async function run(fn) {
-  if (busy) return; busy = true; $('check').disabled = $('find').disabled = $('cmp').disabled = true;
+  if (busy) return; busy = true; $('wait').classList.add('on'); $('waitTxt').textContent = 'Calculating... please wait (loading terrain and trees can take up to a minute)'; $('check').disabled = $('find').disabled = $('cmp').disabled = true;
   try { await fn(); }
   catch (e) { status(e.message); }
-  busy = false; $('check').disabled = $('find').disabled = $('cmp').disabled = false;
+  busy = false; $('wait').classList.remove('on'); $('check').disabled = $('find').disabled = $('cmp').disabled = false;
 }
 
 $('check').onclick = () => run(async () => {
